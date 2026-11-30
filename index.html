@@ -760,9 +760,9 @@ document.addEventListener('input',function(e){
 
 /* ---------- VISIT ENTRY (भेट नोंद): स्वतंत्र logic; data = S.visits + VR (Firestore collection 'trips' जुना डेटा टिकवण्यासाठी तसाच) ---------- */
 function pageVisits(){
-  if(!S.members.length){$('#main').innerHTML='<div class="pagehead"><h2>Visit Entry</h2></div><div class="panel empty">आधी सदस्य जोडा.</div>';return;}
+  if(!S.members.length){$('#main').innerHTML='<div class="pagehead"><h2>भेट नोंदणी</h2></div><div class="panel empty">आधी सदस्य जोडा.</div>';return;}
   if(!vs.m||!S.members.some(function(m){return m.id===vs.m;}))vs.m=S.members[0].id;
-  $('#main').innerHTML='<div class="pagehead"><div><h2>Visit Entry</h2><p class="muted">किल्ल्यावर टिक करा. बदल आपोआप जतन होतात.</p></div></div>'+
+  $('#main').innerHTML='<div class="pagehead"><div><h2>भेट नोंदणी</h2><p class="muted">किल्ल्यावर टिक करा. बदल आपोआप जतन होतात.</p></div></div>'+
   '<div class="panel" style="margin-bottom:16px"><div class="filters" style="margin:0 0 12px"><div class="field"><label for="vm">सदस्य</label><select id="vm" data-bind="vs.m">'+memOpts(vs.m)+'</select></div>'+
   '<div class="field"><label for="vq">शोधा</label><input id="vq" data-bind="vs.q" value="'+esc(vs.q)+'" placeholder="किल्ला"></div>'+
   '<div class="field"><label for="vd">जिल्हा</label><select id="vd" data-bind="vs.d">'+opts(DISTRICTS,vs.d,'सर्व जिल्हे')+'</select></div>'+
@@ -803,7 +803,7 @@ function pageReports(){
   var nf=S.forts.length,ms=S.members.map(function(m){return{m:m,d:done(m.id)};}).sort(function(a,b){return b.d-a.d;});
   var fv=S.forts.map(function(f){return{f:f,n:visitors(f.code)};}).sort(function(a,b){return b.n-a.n;});
   if(!rem.m||!S.members.some(function(m){return m.id===rem.m;}))rem.m=S.members.length?S.members[0].id:null;
-  $('#main').innerHTML='<div class="pagehead"><div><h2>Reports</h2><p class="muted">Analytics व Export</p></div></div><div class="stack">'+
+  $('#main').innerHTML='<div class="pagehead"><div><h2>अहवाल</h2><p class="muted">Analytics व Export</p></div></div><div class="stack">'+
   '<div class="grid g2"><div class="panel"><h3>व्यक्तीवार प्रगती</h3><div class="tw"><table><thead><tr><th>सदस्य</th><th class="r">पूर्ण</th><th class="r">%</th><th>प्रगती</th></tr></thead><tbody>'+
   ms.map(function(x){var p=pct(x.d,nf);return'<tr><td><div class="who-cell">'+avatar(x.m)+esc(x.m.name)+'</div></td><td class="r num">'+x.d+'/'+nf+'</td><td class="r num">'+p+'%</td><td><div class="bar'+(p<33?' warn':'')+'"><i style="width:'+p+'%"></i></div></td></tr>';}).join('')+'</tbody></table></div></div>'+
   '<div class="panel"><h3>किल्लावार भेटी</h3><div class="tw" style="max-height:380px;overflow-y:auto"><table><thead><tr><th>किल्ला</th><th>जिल्हा</th><th class="r">लोक</th><th>भेटी</th></tr></thead><tbody>'+
