@@ -560,7 +560,7 @@ function visOf(m){return m.vis||(m.showContact?'public':'private');}
 var VISL={private:'🔒 Private (फक्त मी व Admin)',members:'👥 Group Members (फक्त लॉगिन सदस्य)',public:'🌐 Public (सर्वांना)'};
 var canSee=function(m){var v=visOf(m);return isAdmin()||(!!session.mid&&session.mid===m.id)||v==='public'||(v==='members'&&!!session.mid);};
 var canTick=function(mid){return isAdmin()||(!!session.mid&&session.mid===mid);};
-var PAGES=[['home','Home'],['forts','गड-किल्ले माहिती'],['members','सदस्य माहिती'],['visits','भेट नोंदणी'],['trips','ट्रिप'],['cost','खर्च अंदाज'],['gallery','फोटो गॅलरी'],['map','नकाशा'],['reports','अहवाल'],['admin','Admin']];
+var PAGES=[['home','मुख्य पृष्ठ / होम'],['forts','गड-किल्ले माहिती'],['members','सदस्य माहिती'],['visits','भेट नोंदणी'],['trips','ट्रिप'],['cost','खर्च अंदाज'],['gallery','फोटो गॅलरी'],['map','नकाशा'],['reports','अहवाल'],['admin','Admin']];
 var charts={};
 var heroTimer=null;
 var vs={m:null,q:'',d:'',st:''}; // visit entry state
