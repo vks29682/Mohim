@@ -693,7 +693,7 @@ function fortForm(code){
 /* ---------- MEMBER MASTER ---------- */
 function pageMembers(){
   var nf=S.forts.length;
-  $('#main').innerHTML='<div class="pagehead"><div><h2>सदस्य नोंदणी / सदस्य माहिती</h2><p class="muted">'+S.members.length+' सदस्य</p></div>'+(isAdmin()?'<button class="btn primary" data-act="mem-add">+ नवीन सदस्य</button>':'')+'</div>'+
+  $('#main').innerHTML='<div class="pagehead"><div><h2>सदस्य माहिती</h2><p class="muted">'+S.members.length+' सदस्य</p></div>'+(isAdmin()?'<button class="btn primary" data-act="mem-add">+ नवीन सदस्य</button>':'')+'</div>'+
   (S.members.length?'<div class="grid g3">'+S.members.map(function(m){var d=done(m.id),p=pct(d,nf);
     return'<div class="panel mcard"><div class="who-cell"><button type="button" class="avb" data-act="avbig" data-id="'+esc(m.id)+'" aria-label="फोटो मोठा करा">'+avW(m,'lg')+'</button><div style="min-width:0"><h3>'+esc(m.name)+'</h3><span class="muted small">'+esc(m.id)+(isOn(m.id)?' · <b style="color:var(--ok)">● Online</b>':'')+'</span></div></div>'+
     '<div class="meta">'+(canSee(m)?(m.phone?'<a class="btn sm" href="tel:'+esc(String(m.phone).replace(/[^\d+]/g,''))+'">📞 '+esc(m.phone)+'</a>':'फोन नाही')+(m.email?'<br>'+esc(m.email):'')+(isAdmin()||session.mid===m.id?'<br><span class="small">'+VISL[visOf(m)]+'</span>':''):'🔒 संपर्क माहिती लपवली आहे')+'</div>'+
