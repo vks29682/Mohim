@@ -536,7 +536,7 @@ function stats(){var nm=S.members.length,nf=S.forts.length,c=0,fm=fortMap(),seen
 function typeSub(){var n={},o=0;TYPES.forEach(function(t){n[t]=0;});S.forts.forEach(function(f){if(n[f.type]!=null)n[f.type]++;else o++;});return TYPES.map(function(t){return t+' '+n[t];}).join(' · ')+(o?' · इतर '+o:'');}
 function visitors(code){var n=0;S.members.forEach(function(m){if((S.visits[m.id]||{})[code])n++;});return n;}
 function hgt(f){return f.type==='जलदुर्ग'?'समुद्रकिनारा':(f.height>0?f.height+' मी':'—');}
-function fmtDate(iso){var d=new Date(iso);try{return d.toLocaleDateString('mr-IN',{day:'numeric',month:'short'});}catch(e){return d.toDateString();}}
+function fmtDate(iso){var d=new Date(iso);try{return d.toLocaleDateString('mr-IN',{day:'numeric',month:'long'});}catch(e){return d.toDateString();}}
 function ago(iso){var n=Math.floor((Date.now()-new Date(iso).getTime())/864e5);if(n<=0)return'आज';if(n===1)return'काल';return n+' दिवसांपूर्वी';}
 var TONES=['#8fd3a6','#f0b266','#9fc4e8','#d9a6d6','#e8d27a','#f0988c'];
 function avatar(m,cls){
