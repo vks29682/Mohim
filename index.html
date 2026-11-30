@@ -735,7 +735,7 @@ function newUserModal(){
 /* ---------- NEXT TRIP POLL ---------- */
 function P(){return S.polls=S.polls||[];}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
-function fdate(d){try{return new Date(d+'T00:00:00').toLocaleDateString('mr-IN',{day:'numeric',month:'short',year:'numeric'});}catch(e){return d;}}
+function fdate(d){try{return new Date(d+'T00:00:00').toLocaleDateString('mr-IN',{day:'numeric',month:'long',year:'numeric'});}catch(e){return d;}}
 function pollSorted(){return P().slice().sort(function(a,b){return b.votes.length-a.votes.length||(a.date<b.date?-1:1);});}
 function leader(){var t=S.tripId&&P().find(function(p){return p.id===S.tripId;});return t||pollSorted()[0]||null;}
 function drawPollCard(){
