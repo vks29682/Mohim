@@ -1538,7 +1538,7 @@ function initMembers(db){
 
 /* ---------- VIEW COUNT ---------- */
 var VKEY='gadkille-views-v1',VSEEN='gk-viewed',viewN=null;
-function drawViews(){var el=$('#vc');if(el&&viewN!==null)el.innerHTML='👁 एकूण भेटी (Page views): <b class="num">'+viewN.toLocaleString('en-IN')+'</b>';}
+function drawViews(){var el=$('#vc');if(el&&viewN!==null)el.innerHTML='👁 एकूण भेटी : <b class="num">'+viewN.toLocaleString('en-IN')+'</b>';}
 function localViews(){var n=0;try{n=parseInt(localStorage.getItem(VKEY)||'0',10)||0;if(!sessionStorage.getItem(VSEEN)){n++;localStorage.setItem(VKEY,String(n));sessionStorage.setItem(VSEEN,'1');}}catch(e){}viewN=n;drawViews();}
 function initViews(db){
   var seen=false;try{seen=!!sessionStorage.getItem(VSEEN);}catch(e){}
