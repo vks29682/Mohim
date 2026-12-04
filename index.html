@@ -91,6 +91,10 @@ td.r,th.r{text-align:right}
 .bar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;min-width:90px}
 .bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
 .bar.warn i{background:var(--warn)}
+.rank-b{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid;white-space:nowrap}
+.rank-b.r1{color:#ffd76a;border-color:#c9a227;background:rgba(201,162,39,.16)}
+.rank-b.r2{color:#dfe6ea;border-color:#9aa7ae;background:rgba(154,167,174,.16)}
+.rank-b.r3{color:#f0a868;border-color:#b87333;background:rgba(184,115,51,.18)}
 .badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid}
 .d-सोपे{color:var(--ok);border-color:var(--ok)} .d-मध्यम{color:var(--warn);border-color:var(--warn)}
 .d-कठीण{color:var(--hard);border-color:var(--hard)} .d-अतिकठीण{color:var(--bad);border-color:var(--bad)}
@@ -555,6 +559,10 @@ function memOpts(sel,all){return(all?'<option value="">'+all+'</option>':'')+S.m
 /* ---------- session / routing ---------- */
 var session={u:'पाहुणा',role:'user',mid:null};
 var isAdmin=function(){return session.role==='admin';};
+function maskEmail(e){return String(e||'').trim().replace(/[^@.]/g,'*');}
+function emailFor(m){return(isAdmin()||(!!session.mid&&session.mid===m.id))?String(m.email||''):maskEmail(m.email);}
+var RANKB=[['\u0926\u0941\u0930\u094d\u0917\u092e\u0939\u0930\u094d\u0937\u0940','\ud83e\udd47'],['\u0926\u0941\u0930\u094d\u0917\u092e\u093f\u0924\u094d\u0930','\ud83e\udd48'],['\u0917\u0921\u092a\u094d\u0930\u0947\u092e\u0940','\ud83e\udd49']];
+function rankBadge(i,d){return(i<3&&d>0)?'<span class="rank-b r'+(i+1)+'">'+RANKB[i][1]+' '+RANKB[i][0]+'</span>':'';}
 var loggedIn=function(){return isAdmin()||!!session.mid;};
 function visOf(m){return m.vis||(m.showContact?'public':'private');}
 var VISL={private:'🔒 Private (फक्त मी व Admin)',members:'👥 Group Members (फक्त लॉगिन सदस्य)',public:'🌐 Public (सर्वांना)'};
@@ -638,7 +646,7 @@ function pageHome(){var pl=pendList(),HS=SLIDES.concat(pl.length?[PENDSLIDE]:[])
    kpi('k3','Completed Visits',st.c,'गटाचे '+st.u+' किल्ले पूर्ण · '+pct(st.u,st.nf)+'%')+kpi('k4','Remaining Visits',st.r,'अजून कोणीही न केलेले किल्ले')+'</div>'+
   '<div class="grid g2">'+
    '<div class="panel"><h3>Top Explorers</h3>'+(ms.length?'<div class="tw"><table><thead><tr><th>#</th><th>सदस्य</th><th class="r">पूर्ण किल्ले</th><th>प्रगती</th></tr></thead><tbody>'+
-   ms.slice(0,5).map(function(x,i){var p=pct(x.d,st.nf);return'<tr><td class="num">'+(i+1)+'</td><td><div class="who-cell">'+avatar(x.m)+esc(x.m.name)+'</div></td><td class="r num">'+x.d+'</td><td><div class="bar"><i style="width:'+p+'%"></i></div></td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">अजून सदस्य नाहीत.</div>')+'</div>'+
+   ms.slice(0,5).map(function(x,i){var p=pct(x.d,st.nf);return'<tr><td class="num">'+(i+1)+'</td><td><div class="who-cell">'+avatar(x.m)+esc(x.m.name)+rankBadge(i,x.d)+'</div></td><td class="r num">'+x.d+'</td><td><div class="bar"><i style="width:'+p+'%"></i></div></td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">अजून सदस्य नाहीत.</div>')+'</div>'+
    '<div class="panel"><h3>Latest Activity</h3>'+(acts.length?'<ul class="act">'+acts.slice(0,8).map(function(a){return'<li><span><b>'+esc(a.m.name)+'</b> · '+esc(a.f.name)+' <span class="muted small">('+esc(a.f.district)+')</span></span><span class="muted small">'+ago(a.t)+'</span></li>';}).join('')+'</ul>':'<div class="empty">अजून भेटी नोंदवलेल्या नाहीत.</div>')+'</div>'+
   '</div>'+
   '<div class="panel"><h3>सदस्य प्रगती <span style="font-size:14px;font-weight:normal;color:#666;">| किमान ५ किल्ले पूर्ण केल्यानंतर सदस्य येथे दिसतील.</span></h3><div class="rings">'+(ms.some(function(x){return x.d>=5;})?'':'<div class="empty">अजून कोणत्याही सदस्याने ५ किल्ले पूर्ण केले नाहीत.<div>')+ms.filter(function(x){return x.d>=5;}).map(function(x){return'<div class="rcard">'+ring(pct(x.d,st.nf),84,9)+'<b>'+esc(x.m.name)+'</b><span class="muted small num">'+x.d+' / '+st.nf+'</span></div>';}).join('')+'</div></div>'+
@@ -696,7 +704,7 @@ function pageMembers(){
   $('#main').innerHTML='<div class="pagehead"><div><h2>सदस्य माहिती</h2><p class="muted">'+S.members.length+' सदस्य</p></div>'+(isAdmin()?'<button class="btn primary" data-act="mem-add">+ नवीन सदस्य</button>':'')+'</div>'+
   (S.members.length?'<div class="grid g3">'+S.members.map(function(m){var d=done(m.id),p=pct(d,nf);
     return'<div class="panel mcard"><div class="who-cell"><button type="button" class="avb" data-act="avbig" data-id="'+esc(m.id)+'" aria-label="फोटो मोठा करा">'+avW(m,'lg')+'</button><div style="min-width:0"><h3>'+esc(m.name)+'</h3><span class="muted small">'+esc(m.id)+(isOn(m.id)?' · <b style="color:var(--ok)">● Online</b>':'')+'</span></div></div>'+
-    '<div class="meta">'+(canSee(m)?(m.phone?'<a class="btn sm" href="tel:'+esc(String(m.phone).replace(/[^\d+]/g,''))+'">📞 '+esc(m.phone)+'</a>':'फोन नाही')+(m.email?'<br>'+esc(m.email):'')+(isAdmin()||session.mid===m.id?'<br><span class="small">'+VISL[visOf(m)]+'</span>':''):'🔒 संपर्क माहिती लपवली आहे')+'</div>'+
+    '<div class="meta">'+(canSee(m)?(m.phone?'<a class="btn sm" href="tel:'+esc(String(m.phone).replace(/[^\d+]/g,''))+'">📞 '+esc(m.phone)+'</a>':'फोन नाही')+(m.email?'<br>'+esc(emailFor(m)):'')+(isAdmin()||session.mid===m.id?'<br><span class="small">'+VISL[visOf(m)]+'</span>':''):'🔒 संपर्क माहिती लपवली आहे')+'</div>'+
     '<div><div class="row between small"><span>'+d+' / '+nf+' किल्ले</span><b class="num">'+p+'%</b></div><div class="bar"><i style="width:'+p+'%"></i></div></div>'+
     '<div class="row"><button class="btn sm'+(canTick(m.id)?' primary':'')+'" data-act="goto-visits" data-id="'+esc(m.id)+'">'+(canTick(m.id)?'भेटी नोंदवा':'भेटी पहा')+'</button>'+((isAdmin()||session.mid===m.id)?'<button class="btn sm" data-act="mem-edit" data-id="'+esc(m.id)+'">Edit</button>':'')+(isAdmin()?'<button class="btn sm danger" data-act="mem-del" data-id="'+esc(m.id)+'">Delete</button>':'')+'</div></div>';}).join('')+'</div>':'<div class="panel empty">अजून सदस्य नाहीत.</div>');
 }
@@ -825,7 +833,7 @@ function toCsv(rows){return rows.map(function(r){return r.map(csvCell).join(',')
 function exportData(k){
   var nf=S.forts.length,fm=fortMap();
   if(k==='forts')return toCsv([['Fort Code','Fort Name','English Name','District','Type','Height','Difficulty']].concat(S.forts.map(function(f){return[f.code,f.name,f.en,f.district,f.type,f.height,f.diff];})));
-  if(k==='members')return toCsv([['Member ID','Name','Phone','Email']].concat(S.members.map(function(m){return[m.id,m.name,canSee(m)?m.phone:'',canSee(m)?m.email:''];})));
+  if(k==='members')return toCsv([['Member ID','Name','Phone','Email']].concat(S.members.map(function(m){return[m.id,m.name,canSee(m)?m.phone:'',canSee(m)?emailFor(m):''];})));
   if(k==='person')return toCsv([['Member','Completed','Total','Percent']].concat(S.members.map(function(m){var d=done(m.id);return[m.name,d,nf,pct(d,nf)+'%'];})));
   if(k==='fort')return toCsv([['Fort Code','Fort Name','District','Visitors']].concat(S.forts.map(function(f){return[f.code,f.name,f.district,visitors(f.code)];})));
   if(k==='remaining'){var rows=[['Member','Fort Code','Fort Name','District']];S.members.forEach(function(m){var v=S.visits[m.id]||{};S.forts.forEach(function(f){if(!v[f.code])rows.push([m.name,f.code,f.name,f.district]);});});return toCsv(rows);}
