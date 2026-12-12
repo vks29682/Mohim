@@ -7,6 +7,7 @@
 <style>
 /* Layout: dark-green dusk page. Header + scrollable tab bar, then one page at a time; hero slider only on Home. */
 :root{
+  --panel-bg:rgba(19,37,27,.86); --soft-red:#ffb3ad; --kpi1:#ffd9a8; --grid:#1f3a2c;
   --bg:#0c1812; --surface:#13251b; --surface-2:#1a3125; --line:#2b4838;
   --fg:#e9f0ea; --muted:#9bb2a3; --accent:#f08a24; --accent-fg:#1c1204;
   --ok:#52c27f; --warn:#e5b347; --bad:#e2574c; --hard:#e8803b;
@@ -44,7 +45,7 @@ nav.tabs a.on{color:var(--fg);border-bottom-color:var(--accent)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--surface-2);cursor:pointer;font-weight:600;min-height:38px}
 .btn:hover{border-color:var(--muted)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
-.btn.danger{border-color:var(--bad);color:#ffb3ad}
+.btn.danger{border-color:var(--bad);color:var(--soft-red)}
 .btn.sm{padding:4px 10px;min-height:30px;font-size:13px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row.between{justify-content:space-between}
@@ -78,7 +79,7 @@ nav.tabs a.on{color:var(--fg);border-bottom-color:var(--accent)}
 .kpi{display:flex;flex-direction:column;gap:2px}
 .kpi .lab{color:var(--muted);font-size:13px;font-weight:600}
 .kpi .val{font-family:var(--font-display);font-size:36px;line-height:1.1;font-variant-numeric:tabular-nums}
-.kpi.k1 .val{color:#ffd9a8} .kpi.k3 .val{color:var(--ok)} .kpi.k4 .val{color:var(--bad)}
+.kpi.k1 .val{color:var(--kpi1)} .kpi.k3 .val{color:var(--ok)} .kpi.k4 .val{color:var(--bad)}
 .kpi .sub{font-size:12px;color:var(--muted)}
 
 /* tables */
@@ -182,7 +183,7 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);text-align:center}
 .tprev{display:flex;gap:6px;flex-wrap:wrap}.tprev img{width:64px;height:64px;object-fit:cover;border-radius:6px}
 .big{width:100%;max-height:70vh;object-fit:contain;border-radius:8px;background:#000}
 [hidden]{display:none!important}
-.panel{background:rgba(19,37,27,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.panel{background:var(--panel-bg);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .av.sm{width:24px;height:24px;font-size:12px}
 /* trip tracker */
 .trk{display:grid;grid-template-columns:repeat(4,1fr)}
@@ -214,7 +215,7 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);text-align:center}
 .pendpop .pp-me{background:rgba(255,120,110,.14);border:1px solid var(--bad);border-radius:8px;padding:6px 10px}
 .pendpop ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .pendpop li{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
-.pendpop li span{color:#ffb3ad;font-weight:700}.pendpop li small{color:var(--muted)}
+.pendpop li span{color:var(--soft-red);font-weight:700}.pendpop li small{color:var(--muted)}
 @keyframes ppIn{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){.pendpop{animation:none}}
 /* ===== extra: gallery actions, comments, site like, cost estimator ===== */
@@ -226,20 +227,56 @@ footer{margin-top:28px;font-size:12px;color:var(--muted);text-align:center}
 .gb{border:1px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:99px;padding:2px 10px;min-height:30px;font-size:13px;font-weight:600;cursor:pointer}
 .gb:hover{border-color:var(--muted)}
 .gb.on{border-color:var(--bad);background:rgba(226,87,76,.16)}
-.gb.danger{border-color:var(--bad);color:#ffb3ad}
+.gb.danger{border-color:var(--bad);color:var(--soft-red)}
 .cmbox{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
 .cmlist{display:flex;flex-direction:column;gap:8px;max-height:240px;overflow:auto}
 .cm{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
 .cm p{margin-top:2px;overflow-wrap:anywhere}
 .form textarea.cmt{min-height:64px;font-family:var(--font-body);font-size:14px}
-.cost-sec{margin:14px 0 8px;font-size:15px;color:#ffd9a8}
+.cost-sec{margin:14px 0 8px;font-size:15px;color:var(--kpi1)}
 details.rates{border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin-bottom:12px}
 details.rates summary{cursor:pointer;font-weight:600;color:var(--muted)}
 details.rates .filters{margin-top:10px}
 tr.best td{background:rgba(82,194,127,.12)}
 .kpi .val.sm{font-size:26px}
 .shurl{display:flex;gap:8px}
+
+/* ===== light / dark theme ===== */
+:root[data-theme="light"]{--bg:#f3f7f1; --surface:#ffffff; --surface-2:#e8f0e9; --line:#c6d6ca; --fg:#14231a; --muted:#4f665a; --accent:#b8530a; --accent-fg:#ffffff; --ok:#34a868; --warn:#d9a21b; --bad:#d64538; --hard:#d2661f; --panel-bg:rgba(255,255,255,.92); --soft-red:#b3261e; --kpi1:#b45309; --grid:#e1eae3; color-scheme:light;}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3f7f1; --surface:#ffffff; --surface-2:#e8f0e9; --line:#c6d6ca; --fg:#14231a; --muted:#4f665a; --accent:#b8530a; --accent-fg:#ffffff; --ok:#34a868; --warn:#d9a21b; --bad:#d64538; --hard:#d2661f; --panel-bg:rgba(255,255,255,.92); --soft-red:#b3261e; --kpi1:#b45309; --grid:#e1eae3; color-scheme:light;}}
+:root[data-theme="dark"]{color-scheme:dark}
+.hero{--fg:#e9f0ea;--muted:#9bb2a3;--surface-2:#1a3125;--line:#2b4838;color:#e9f0ea}
+.pendbox li small{color:#9bb2a3}
+:root[data-theme="light"] .rank-b.r1{color:#7a5d00}:root[data-theme="light"] .rank-b.r2{color:#4a585f}:root[data-theme="light"] .rank-b.r3{color:#82440e}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .rank-b.r1{color:#7a5d00}:root:not([data-theme="dark"]) .rank-b.r2{color:#4a585f}:root:not([data-theme="dark"]) .rank-b.r3{color:#82440e}}
+.tbtn{white-space:nowrap}
+/* trip feedback emoji + admin-only suggestion */
+.emo{display:flex;gap:8px;flex-wrap:wrap}
+.form .emo-i{position:relative;flex-direction:row;align-items:center;gap:0;cursor:pointer;font-weight:400}
+.emo-i input{position:absolute;opacity:0;width:100%;height:100%;min-height:0;left:0;top:0;margin:0;padding:0;cursor:pointer}
+.emo-i span{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:58px;padding:6px 8px;border:2px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:26px;line-height:1.1;transition:transform .12s}
+.emo-i span small{font-size:11px;font-weight:600;color:var(--muted)}
+.emo-i input:checked+span{border-color:var(--accent);background:var(--surface);transform:scale(1.08);box-shadow:0 0 0 3px rgba(240,138,36,.25)}
+.emo-i input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.fbrow{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+.fbrow .em{font-size:24px;line-height:1}
 </style>
+<script>
+/* Light / Dark: आधी सेव्ह केलेली निवड, नसेल तर फोनची/सिस्टीमची सेटिंग */
+function themeVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+(function(){
+  var K='gk-theme',R=document.documentElement,mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+  function saved(){try{return localStorage.getItem(K);}catch(e){return null;}}
+  function isDark(){var t=R.getAttribute('data-theme');return t?t==='dark':!!(mq&&mq.matches);}
+  function label(){var b=document.getElementById('themeBtn');if(b)b.textContent=isDark()?'\u2600\uFE0F Light':'\uD83C\uDF19 Dark';}
+  function redraw(){label();try{if(typeof route==='function')route();}catch(e){}}
+  var t=saved();if(t==='light'||t==='dark')R.setAttribute('data-theme',t);
+  document.addEventListener('DOMContentLoaded',label);
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#themeBtn');if(!b)return;
+    var nt=isDark()?'light':'dark';R.setAttribute('data-theme',nt);try{localStorage.setItem(K,nt);}catch(x){}redraw();});
+  if(mq){var f=function(){if(!saved())redraw();};if(mq.addEventListener)mq.addEventListener('change',f);else if(mq.addListener)mq.addListener(f);}
+})();
+</script>
 
 <div class="wrap">
   <header class="top">
@@ -247,7 +284,7 @@ tr.best td{background:rgba(82,194,127,.12)}
       <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 34 L15 12 L22 22 L28 14 L38 34Z" fill="#2f6a49"/><path d="M8 34 L20 16 L32 34Z" fill="#f08a24"/><path d="M20 16 V6 L27 9 L20 11" fill="#e9f0ea"/></svg>
       <div><b>गड-किल्ले भेट मोहीम</b><small>MIS Dashboard</small></div>
     </div>
-    <div class="who" id="who"></div>
+    <div class="row" style="gap:8px"><button class="btn sm tbtn" id="themeBtn" type="button" aria-label="Light / Dark mode"></button><div class="who" id="who"></div></div>
   </header>
   <nav class="tabs" id="tabs" aria-label="पृष्ठे"></nav>
   <main id="main"></main>
@@ -540,7 +577,8 @@ function typeSub(){var n={},o=0;TYPES.forEach(function(t){n[t]=0;});S.forts.forE
 function visitors(code){var n=0;S.members.forEach(function(m){if((S.visits[m.id]||{})[code])n++;});return n;}
 function hgt(f){return f.type==='जलदुर्ग'?'समुद्रकिनारा':(f.height>0?f.height+' मी':'—');}
 function fmtDate(iso){var d=new Date(iso);try{return d.toLocaleDateString('mr-IN',{day:'numeric',month:'long'});}catch(e){return d.toDateString();}}
-function ago(iso){var n=Math.floor((Date.now()-new Date(iso).getTime())/864e5);if(n<=0)return'आज';if(n===1)return'काल';return n+' दिवसांपूर्वी';}
+function ago(iso){var a=new Date(iso),b=new Date();if(isNaN(a))return'';var n=Math.round((new Date(b.getFullYear(),b.getMonth(),b.getDate())-new Date(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);if(n<=0)return'आज';if(n===1)return'काल';return n+' दिवसांपूर्वी';}
+(function(){var d=new Date().toDateString();setInterval(function(){var t=new Date().toDateString();if(t!==d){d=t;try{rerenderMaybe(['home','members','visits']);}catch(e){}}},60000);})();
 var TONES=['#8fd3a6','#f0b266','#9fc4e8','#d9a6d6','#e8d27a','#f0988c'];
 function avatar(m,cls){
   if(m.photo)return'<img class="av '+(cls||'')+'" src="'+esc(m.photo)+'" alt="'+esc(m.name)+'">';
@@ -553,7 +591,7 @@ function ring(p,size,sw){
 }
 function toast(msg,err){var t=$('#toast');t.textContent=msg;t.className='toast'+(err?' err':'');t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){t.hidden=true;},1800);}
 function opts(list,sel,first){return(first?'<option value="">'+first+'</option>':'')+list.map(function(x){return'<option value="'+esc(x)+'"'+(x===sel?' selected':'')+'>'+esc(x)+'</option>';}).join('');}
-function memOpts(sel,all){return(all?'<option value="">'+all+'</option>':'')+S.members.map(function(m){return'<option value="'+esc(m.id)+'"'+(m.id===sel?' selected':'')+'>'+esc(m.name)+'</option>';}).join('');}
+function memOpts(sel,all){try{mergeMembers();}catch(e){}return(all?'<option value="">'+all+'</option>':'')+S.members.map(function(m){return'<option value="'+esc(m.id)+'"'+(m.id===sel?' selected':'')+'>'+esc(m.name)+'</option>';}).join('');}
 
 /* ---------- session / routing ---------- */
 var session={u:'पाहुणा',role:'user',mid:null};
@@ -626,7 +664,7 @@ function scene(i,so){
 /* ---------- charts ---------- */
 function chart(id,cfg){
   var el=document.getElementById(id);if(!el||typeof Chart==='undefined'){if(el)el.parentNode.innerHTML='<div class="empty">Chart लोड झाला नाही.</div>';return;}
-  Chart.defaults.color='#9bb2a3';Chart.defaults.font.family="Mukta,'Noto Sans Devanagari',sans-serif";Chart.defaults.borderColor='#2b4838';
+  Chart.defaults.color=themeVar('--muted');Chart.defaults.font.family="Mukta,'Noto Sans Devanagari',sans-serif";Chart.defaults.borderColor=themeVar('--line');
   charts[id]=new Chart(el,cfg);
 }
 
@@ -648,7 +686,7 @@ function pageHome(){var pl=pendList(),HS=SLIDES.concat(pl.length?[PENDSLIDE]:[])
    ms.slice(0,5).map(function(x,i){var p=pct(x.d,st.nf);return'<tr><td class="num">'+(i+1)+'</td><td><div class="who-cell">'+avatar(x.m)+esc(x.m.name)+rankBadge(i,x.d)+'</div></td><td class="r num">'+x.d+'</td><td><div class="bar"><i style="width:'+p+'%"></i></div></td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">अजून सदस्य नाहीत.</div>')+'</div>'+
    '<div class="panel"><h3>Latest Activity</h3>'+(acts.length?'<ul class="act">'+acts.slice(0,8).map(function(a){return'<li><span><b>'+esc(a.m.name)+'</b> · '+esc(a.f.name)+' <span class="muted small">('+esc(a.f.district)+')</span></span><span class="muted small">'+ago(a.t)+'</span></li>';}).join('')+'</ul>':'<div class="empty">अजून भेटी नोंदवलेल्या नाहीत.</div>')+'</div>'+
   '</div>'+
-  '<div class="panel"><h3>सदस्य प्रगती <span style="font-size:14px;font-weight:normal;color:#666;">| किमान ५ किल्ले पूर्ण केल्यानंतर सदस्य येथे दिसतील.</span></h3><div class="rings">'+(ms.some(function(x){return x.d>=5;})?'':'<div class="empty">अजून कोणत्याही सदस्याने ५ किल्ले पूर्ण केले नाहीत.<div>')+ms.filter(function(x){return x.d>=5;}).map(function(x){return'<div class="rcard">'+ring(pct(x.d,st.nf),84,9)+'<b>'+esc(x.m.name)+'</b><span class="muted small num">'+x.d+' / '+st.nf+'</span></div>';}).join('')+'</div></div>'+
+  '<div class="panel"><h3>सदस्य प्रगती <span style="font-size:14px;font-weight:normal;color:var(--muted);">| किमान ५ किल्ले पूर्ण केल्यानंतर सदस्य येथे दिसतील.</span></h3><div class="rings">'+(ms.some(function(x){return x.d>=5;})?'':'<div class="empty">अजून कोणत्याही सदस्याने ५ किल्ले पूर्ण केले नाहीत.<div>')+ms.filter(function(x){return x.d>=5;}).map(function(x){return'<div class="rcard">'+ring(pct(x.d,st.nf),84,9)+'<b>'+esc(x.m.name)+'</b><span class="muted small num">'+x.d+' / '+st.nf+'</span></div>';}).join('')+'</div></div>'+
   '<div class="grid g2"><div class="panel"><h3>पूर्ण व उर्वरित किल्ले</h3><div class="chartbox"><canvas id="c1"></canvas></div></div>'+
   '<div class="panel"><h3>किल्ल्याच्या प्रकारानुसार भेटी</h3><div class="chartbox"><canvas id="c2"></canvas></div></div></div></div>';
   animateKpi();drawPollCard();
@@ -657,7 +695,7 @@ function pageHome(){var pl=pendList(),HS=SLIDES.concat(pl.length?[PENDSLIDE]:[])
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)heroTimer=setInterval(function(){show((cur+1)%HS.length);},5500);
   var fm=fortMap(),byType={};TYPES.forEach(function(t){byType[t]=0;});
   S.members.forEach(function(m){Object.keys(S.visits[m.id]||{}).forEach(function(c){if(fm[c])byType[fm[c].type]=(byType[fm[c].type]||0)+1;});});
-  chart('c1',{type:'bar',data:{labels:ms.map(function(x){return x.m.name;}),datasets:[{label:'पूर्ण',data:ms.map(function(x){return x.d;}),backgroundColor:'#52c27f',borderRadius:4},{label:'उर्वरित',data:ms.map(function(x){return st.nf-x.d;}),backgroundColor:'#2b4838',borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true,grid:{color:'#1f3a2c'}},y:{stacked:true,grid:{display:false}}},plugins:{legend:{position:'bottom'}}}});
+  chart('c1',{type:'bar',data:{labels:ms.map(function(x){return x.m.name;}),datasets:[{label:'पूर्ण',data:ms.map(function(x){return x.d;}),backgroundColor:'#52c27f',borderRadius:4},{label:'उर्वरित',data:ms.map(function(x){return st.nf-x.d;}),backgroundColor:themeVar('--line'),borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true,grid:{color:themeVar('--grid')}},y:{stacked:true,grid:{display:false}}},plugins:{legend:{position:'bottom'}}}});
   chart('c2',{type:'doughnut',data:{labels:Object.keys(byType),datasets:[{data:Object.keys(byType).map(function(k){return byType[k];}),backgroundColor:['#52c27f','#6fa8dc','#e5b347'],borderColor:'#13251b',borderWidth:3}]},options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom'}}}});
 }
 function kpi(c,lab,val,sub){return'<div class="panel kpi '+c+'"><span class="lab">'+lab+'</span><span class="val" data-n="'+val+'">'+val+'</span><span class="sub">'+sub+'</span></div>';}
@@ -741,16 +779,19 @@ function newUserModal(){
 
 /* ---------- NEXT TRIP POLL ---------- */
 function P(){return S.polls=S.polls||[];}
+/* ट्रिप पूर्ण झाली की त्या Poll सूचना दिसत नाहीत */
+function pollDone(p){return COL.tours.some(function(t){return t.pollId===p.id&&t.status>=LASTS;});}
+function livePolls(){return P().filter(function(p){return !pollDone(p);});}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function fdate(d){try{return new Date(d+'T00:00:00').toLocaleDateString('mr-IN',{day:'numeric',month:'long',year:'numeric'});}catch(e){return d;}}
-function pollSorted(){return P().slice().sort(function(a,b){return b.votes.length-a.votes.length||(a.date<b.date?-1:1);});}
-function leader(){var t=S.tripId&&P().find(function(p){return p.id===S.tripId;});return t||pollSorted()[0]||null;}
+function pollSorted(){return livePolls().sort(function(a,b){return b.votes.length-a.votes.length||(a.date<b.date?-1:1);});}
+function leader(){var t=S.tripId&&livePolls().find(function(p){return p.id===S.tripId;});return t||pollSorted()[0]||null;}
 function drawPollCard(){
   var el=$('#pcard');if(!el)return;var p=leader(),f=p?fortMap()[p.fort]:null;
   el.innerHTML='<span class="eyebrow">पुढची ट्रिप · Poll</span>'+(p?'<b class="pf">'+esc(f?f.name:'?')+'</b><span class="small">'+fdate(p.date)+' · '+p.days+' दिवस</span><span class="small" style="color:#ffd9a8">'+p.votes.length+' मते · '+(S.tripId===p.id?'निश्चित ✓':'आघाडीवर')+'</span>':'<span class="small">अजून सूचना नाहीत. पहिली सूचना द्या!</span>')+'<button class="btn sm primary" data-act="poll">'+(session.mid?'सूचना / मत द्या':'Poll पहा')+'</button>';
 }
 function pollModal(){
-  var l=pollSorted(),fm=fortMap(),mine=P().find(function(p){return p.by===session.mid;}),mem=function(id){var m=S.members.find(function(x){return x.id===id;});return m?m.name:'—';};
+  var l=pollSorted(),fm=fortMap(),mine=livePolls().find(function(p){return p.by===session.mid;}),mem=function(id){var m=S.members.find(function(x){return x.id===id;});return m?m.name:'—';};
   var rows=l.length?l.map(function(p){var f=fm[p.fort]||{name:'?',district:''},voted=!!session.mid&&p.votes.indexOf(session.mid)>=0,fin=S.tripId===p.id;
     return'<div class="prow'+(fin?' fin':'')+'"><div class="t"><b>'+esc(f.name)+'</b> <span class="muted small">'+esc(f.district)+'</span>'+(fin?' <span class="badge d-सोपे">निश्चित</span>':'')+'<div class="small">'+fdate(p.date)+' · '+p.days+' दिवस</div><div class="muted small">सुचवले: '+esc(mem(p.by))+'</div></div><div class="pv"><b class="num">'+p.votes.length+'</b><span class="muted small">मते</span></div><div class="pa">'+(session.mid?'<button class="btn sm'+(voted?' primary':'')+'" data-act="poll-vote" data-id="'+esc(p.id)+'">'+(voted?'✓ तुमचे मत':'मत द्या')+'</button>':'')+(isAdmin()?'<button class="btn sm" data-act="poll-fin" data-id="'+esc(p.id)+'">'+(fin?'निश्चित रद्द':'निश्चित करा')+'</button>'+(COL.tours.some(function(x){return x.pollId===p.id;})?'<span class="badge d-सोपे">ट्रिप तयार</span>':'<button class="btn sm primary" data-act="tour-from-poll" data-id="'+esc(p.id)+'">ट्रिप तयार करा</button>')+'<button class="btn sm danger" data-act="poll-del" data-id="'+esc(p.id)+'">हटवा</button>':'')+'</div></div>';}).join(''):'<div class="empty">अजून सूचना नाहीत.</div>';
   var form=session.mid?'<form class="form" data-form="poll"><h3>'+(mine?'तुमची सूचना बदला':'तुमचा किल्ला सुचवा')+'</h3><label>🔍 किल्ला शोधा<input type="search" id="pq" placeholder="किल्ल्याचे नाव / जिल्हा लिहा…" autocomplete="off"></label><label>किल्ला <span class="muted small" id="pqc">('+S.forts.length+')</span><select name="fort" id="pfort" required>'+pollFortOpts('',mine&&mine.fort)+'</select></label><div class="filters" style="margin:0"><label>ट्रिप तारीख<input type="date" name="date" min="'+today()+'" value="'+(mine?esc(mine.date):'')+'" required></label><label>कालावधी<select name="days">'+[1,2,3,4,5].map(function(n){return'<option value="'+n+'"'+(mine&&mine.days===n?' selected':'')+'>'+n+' दिवस</option>';}).join('')+'</select></label></div><div class="row"><button class="btn primary" type="submit">सूचना जतन करा</button></div></form>':'<p class="note">'+(isAdmin()?'Admin: तुम्ही ट्रिप निश्चित करू शकता किंवा सूचना हटवू शकता.':'सूचना देण्यासाठी व मत देण्यासाठी Login करा.')+'</p>';
@@ -766,7 +807,7 @@ document.addEventListener('input',function(e){
 });
 
 /* ---------- VISIT ENTRY (भेट नोंद): स्वतंत्र logic; data = S.visits + VR (Firestore collection 'trips' जुना डेटा टिकवण्यासाठी तसाच) ---------- */
-function pageVisits(){
+function pageVisits(){try{mergeMembers();}catch(e){}
   if(!S.members.length){$('#main').innerHTML='<div class="pagehead"><h2>भेट नोंदणी</h2></div><div class="panel empty">आधी सदस्य जोडा.</div>';return;}
   if(!vs.m||!S.members.some(function(m){return m.id===vs.m;}))vs.m=S.members[0].id;
   $('#main').innerHTML='<div class="pagehead"><div><h2>भेट नोंदणी</h2><p class="muted">किल्ल्यावर टिक करा. बदल आपोआप जतन होतात.</p></div></div>'+
@@ -818,7 +859,7 @@ function pageReports(){
   '<div class="panel"><h3>सर्वाधिक भेट दिलेले १० किल्ले</h3><div class="chartbox"><canvas id="c3"></canvas></div></div>'+
   '<div class="panel"><h3>उर्वरित किल्ले रिपोर्ट</h3>'+(S.members.length?'<div class="filters"><div class="field"><label for="rm">सदस्य</label><select id="rm" data-bind="rem.m">'+memOpts(rem.m)+'</select></div></div><div id="remlist"></div>':'<div class="empty">सदस्य नाहीत.</div>')+'</div>'+
   '<div class="panel"><h3>Excel / CSV Export</h3><p class="muted small" style="margin-bottom:10px">येथे डाउनलोड चालत नाही. मजकूर कॉपी करून Excel मध्ये Paste करा किंवा .csv फाइल म्हणून जतन करा.</p><div class="row"><button class="btn" data-act="export" data-k="person">व्यक्तीवार</button><button class="btn" data-act="export" data-k="fort">किल्लावार</button><button class="btn" data-act="export" data-k="remaining">उर्वरित किल्ले</button><button class="btn" data-act="export" data-k="matrix">Visit Matrix</button></div><div id="exbox"></div></div></div>';
-  chart('c3',{type:'bar',data:{labels:fv.slice(0,10).map(function(x){return x.f.name;}),datasets:[{label:'भेट दिलेले सदस्य',data:fv.slice(0,10).map(function(x){return x.n;}),backgroundColor:'#f08a24',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{precision:0},grid:{color:'#1f3a2c'}},x:{grid:{display:false}}},plugins:{legend:{display:false}}}});
+  chart('c3',{type:'bar',data:{labels:fv.slice(0,10).map(function(x){return x.f.name;}),datasets:[{label:'भेट दिलेले सदस्य',data:fv.slice(0,10).map(function(x){return x.n;}),backgroundColor:'#f08a24',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{precision:0},grid:{color:themeVar('--grid')}},x:{grid:{display:false}}},plugins:{legend:{display:false}}}});
   drawRem();
 }
 function drawRem(){
@@ -1020,7 +1061,7 @@ document.addEventListener('submit',function(e){
     if(!session.mid){toast('Login करा',true);return;}
     var pc=g('fort'),pd=g('date'),pn=parseInt(g('days'),10);
     if(!S.forts.some(function(x){return x.code===pc;})||!pd||pd<today()||!(pn>0)){toast('किल्ला, तारीख व कालावधी नीट निवडा',true);return;}
-    var mine=P().find(function(p){return p.by===session.mid;});
+    var mine=livePolls().find(function(p){return p.by===session.mid;});
     if(mine){mine.fort=pc;mine.date=pd;mine.days=pn;}
     else{P().forEach(function(p){p.votes=p.votes.filter(function(v){return v!==session.mid;});});P().push({id:'P'+Date.now(),fort:pc,date:pd,days:pn,by:session.mid,votes:[session.mid]});}
     save();pollModal();drawPollCard();toast('सूचना जतन झाली');return;
@@ -1230,7 +1271,7 @@ function payRow(p,t){
   if(adm&&p.status!=='rejected')acts+=`<button class="btn sm" data-act="pay-rej" data-id="${esc(p.id)}">नाकारा</button>`;
   if(adm||(me&&me===p.mid&&p.status!=='ok'))acts+=`<button class="btn sm danger" data-act="pay-del" data-id="${esc(p.id)}">हटवा</button>`;
   return `<div class="prow${p.status==='ok'?' fin':''}">${p.photo?`<img src="${esc(p.photo)}" alt="स्क्रीनशॉट" data-act="pay-shot" data-id="${esc(p.id)}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;cursor:pointer">`:''}
-  <div class="t"><b>${esc(mname(p.mid))}</b> · <b class="num">${rs(p.amount)}</b> ${st}<div class="small">${p.mode==='online'?'💳 ऑनलाईन':'💵 रोख'} · ${fdate(p.date)}${p.note?' · '+esc(p.note):''}</div><div class="muted small">${info}</div></div><div class="pa">${acts}</div></div>`;
+  <div class="t"><b>${esc(mname(p.mid))}</b> · <b class="num">${rs(p.amount)}</b> ${st}<div class="small">${p.mode==='online'?'💳 ऑनलाईन':'💵 रोख'} · ${fdate(p.date)}${p.note?' · '+esc(p.note):''}</div>${isAdmin()&&(p.fb||p.sg)?`<div class="small">${p.fb?emoOf(p.fb)+' ':''}${p.sg?'💡 '+esc(p.sg):''}</div>`:''}<div class="muted small">${info}</div></div><div class="pa">${acts}</div></div>`;
 }
 function tripDetail(t){
   var f=tfort(t),c=calc(t),closed=isClosed(t),parts=t.parts||[],me=session.mid,adm=isAdmin(),mine=me&&c.res[me];
@@ -1303,7 +1344,7 @@ function tripDetail(t){
   /* payments */
   var pays=COL.pays.filter(function(p){return p.tid===t.id;}).sort(function(a,b){return a.created<b.created?1:-1;});
   h+=`<div class="panel"><h3>पेमेंट नोंदी</h3><p class="muted small" style="margin-bottom:10px">ऑनलाईन: स्क्रीनशॉट आवश्यक. रोख: Admin किंवा 2 सहभागी सदस्यांची मंजुरी लागते; कोणी मंजूर केले ते येथे दिसते.</p><div class="plist">`+
-  (pays.length?pays.map(function(p){return payRow(p,t);}).join(''):'<div class="empty">अजून पेमेंट नाही.</div>')+`</div></div></div>`;
+  (pays.length?pays.map(function(p){return payRow(p,t);}).join(''):'<div class="empty">अजून पेमेंट नाही.</div>')+`</div></div>`+fbPanel(t,pays)+`</div>`;
   $('#main').innerHTML=h;
 }
 
@@ -1330,6 +1371,16 @@ function billForm(tid,bid){
   <div class="field">कोणामध्ये वाटायचा<div class="row" style="gap:12px;font-weight:400">${parts.map(function(m){var on=!b||!(b.split&&b.split.length)||b.split.indexOf(m)>=0;return `<label style="flex-direction:row;align-items:center;gap:6px;font-weight:400;color:var(--fg)"><input type="checkbox" name="sp" value="${esc(m)}"${on?' checked':''} style="width:auto;min-height:0"> ${esc(mname(m))}</label>`;}).join('')||'<span class="muted">आधी सहभागी जोडा</span>'}</div></div>
   <div class="row"><button class="btn primary" type="submit">जतन करा</button><button class="btn" type="button" data-act="close">रद्द</button></div></form>`);
 }
+var EMO=[['1','😞','खूप वाईट'],['2','😕','वाईट'],['3','😐','ठीक'],['4','🙂','चांगली'],['5','😍','उत्तम']];
+function emoOf(n){var e=EMO.find(function(x){return +x[0]===+n;});return e?e[1]:'';}
+/* फक्त Admin ला दिसणारा अभिप्राय / Suggestion box */
+function fbPanel(t,pays){
+  if(!isAdmin())return '';
+  var l=pays.filter(function(p){return p.fb||p.sg;}),r=l.filter(function(p){return p.fb>0;}),avg=r.length?(r.reduce(function(a,p){return a+(+p.fb);},0)/r.length):0;
+  return `<div class="panel"><h3>💡 ट्रिप अभिप्राय व सूचना <span class="pill admin">फक्त Admin</span></h3>`+
+   (r.length?`<p class="muted small" style="margin-bottom:10px">सरासरी: <b>${emoOf(Math.round(avg))} ${avg.toFixed(1)}/5</b> · ${r.length} अभिप्राय</p>`:'')+
+   (l.length?`<div class="plist">`+l.map(function(p){return `<div class="fbrow"><span class="em">${p.fb?emoOf(p.fb):'💬'}</span><div><b>${esc(mname(p.mid))}</b> <span class="muted small">· ${fdate(p.date)}</span>${p.sg?`<div>${esc(p.sg)}</div>`:''}</div></div>`;}).join('')+`</div>`:'<div class="empty">अजून अभिप्राय / सूचना नाही.</div>')+`</div>`;
+}
 function payForm(tid){
   var t=tour(tid),me=session.mid,adm=isAdmin();
   if(!t)return;
@@ -1343,6 +1394,8 @@ function payForm(tid){
   <label>तारीख<input type="date" name="date" max="${today()}" value="${today()}" required></label>
   <label>पेमेंट स्क्रीनशॉट<input id="pay-in" type="file" accept="image/*" required></label><div class="tprev" id="payprev"></div>
   <label>टिप (ऐच्छिक)<input name="note" maxlength="100"></label>
+  <div class="field"><span>ट्रिप कशी वाटली? (ऐच्छिक)</span><div class="emo" role="radiogroup" aria-label="ट्रिप अभिप्राय">${EMO.map(function(e){return `<label class="emo-i" title="${e[2]}"><input type="radio" name="fb" value="${e[0]}"><span>${e[1]}<small>${e[2]}</small></span></label>`;}).join('')}</div></div>
+  <label>💡 Suggestion Box (ऐच्छिक) <span class="muted small">· फक्त Admin ला दिसेल</span><textarea name="sg" class="cmt" maxlength="500" placeholder="ट्रिप बद्दल तुमची सूचना / तक्रार / सुधारणा…"></textarea></label>
   <p class="note" id="payhint">ऑनलाईन पेमेंटचा स्क्रीनशॉट आवश्यक आहे. स्क्रीनशॉट पुरावा म्हणून सर्वांना दिसेल.</p>
   <div class="row"><button class="btn primary" type="submit">जतन करा</button><button class="btn" type="button" data-act="close">रद्द</button></div></form>`);
 }
@@ -1350,6 +1403,7 @@ function payForm(tid){
 /* ----- trip close (ट्रिप): फक्त ट्रिपची स्थिती बदलते; Visit Entry ला स्पर्श करत नाही ----- */
 function closeTour(t){
   t.status=LASTS;t.closedAt=nowIso();t.log=(t.log||[]).concat([{s:LASTS,t:t.closedAt,by:session.u}]);
+  if(t.pollId){S.polls=P().filter(function(p){return p.id!==t.pollId;});if(S.tripId===t.pollId)S.tripId=null;}
   colPut('tours',t);save();
 }
 function approvePay(id){
@@ -1483,7 +1537,7 @@ document.addEventListener('submit',function(e){
     var pa=parseFloat(g('amount')),mode=g('mode');
     if(!(pa>0)){toast('रक्कम नीट भरा',true);return;}
     if(mode==='online'&&!tmpPay){toast('ऑनलाईन पेमेंटसाठी स्क्रीनशॉट आवश्यक आहे',true);return;}
-    var p={id:'PY'+Date.now(),tid:t.id,mid:mid,amount:Math.round(pa*100)/100,mode:mode,date:g('date')||today(),note:g('note'),photo:mode==='online'?tmpPay:'',status:'pending',appr:[],by:session.u,created:nowIso()};
+    var p={id:'PY'+Date.now(),tid:t.id,mid:mid,amount:Math.round(pa*100)/100,mode:mode,date:g('date')||today(),note:g('note'),photo:mode==='online'?tmpPay:'',status:'pending',appr:[],by:session.u,created:nowIso(),fb:parseInt(g('fb'),10)||0,sg:(g('sg')||'').trim()};
     if(mode==='online'){p.status='ok';p.appr=[{id:'AUTO',name:'स्क्रीनशॉट पुरावा',t:nowIso()}];}
     else if(adm){p.status='ok';p.appr=[{id:'ADMIN',name:'Admin ('+session.u+')',t:nowIso()}];}
     colPut('pays',p);tmpPay='';closeModal();route();
@@ -1494,8 +1548,14 @@ document.addEventListener('submit',function(e){
 /* ----- Firebase sync (live data for all users) ----- */
 function rerenderMaybe(pages){
   var p=currentPage();
-  if(pages.indexOf(p)>=0&&$('#modal').hidden&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))route();
+  if(pages.indexOf(p)>=0){
+    if($('#modal').hidden&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))route();
+    else try{mergeMembers();refreshMemSelects();}catch(e){}
+  }
 }
+function refreshMemSelects(){['vm','mm','rm','gm'].forEach(function(id){var el=document.getElementById(id);if(!el||el.tagName!=='SELECT')return;
+  var cur=el.value,first=(el.options.length&&el.options[0].value==='')?el.options[0].outerHTML:'';
+  el.innerHTML=first+S.members.map(function(m){return'<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>';}).join('');el.value=cur;});}
 /* ---------- MEMBERS ON FIREBASE (प्रत्येक सदस्य = collection 'members' मधील स्वतंत्र document) ---------- */
 var MEMD={},MEMJ={},PEND={},MEMREADY=false,MEMSNAP=false,STATEREADY=false;
 function sj(o){return JSON.stringify(o,function(k,v){if(v&&typeof v==='object'&&!Array.isArray(v)){var r={};Object.keys(v).sort().forEach(function(x){r[x]=v[x];});return r;}return v;});}
@@ -2240,7 +2300,7 @@ function initSync(db){
         }catch(x){}
       }
     }else pushState();
-    STATEREADY=true;tryMemInit();maybePendPop();
+    STATEREADY=true;try{mergeMembers();}catch(e){}rerenderMaybe(['home','members','visits','map','reports','trips','gallery']);tryMemInit();maybePendPop();
   },function(err){setSync(' · ⚠️ Firebase त्रुटी: '+((err&&(err.code||err.message))||'')+' (Firestore Rules तपासा)');});
   listen(db.collection('presence'),function(q){PRES={};q.docs.forEach(function(d){fsSeen(d.ref,d.data());PRES[d.id]=(d.data()||{}).t||0;});rerenderMaybe(['members']);});
   listen(db.collection('trips'),function(q){q.docs.forEach(function(d){fsSeen(d.ref,d.data());});VR=q.docs.map(function(d){return d.data();});fixAll();rerenderMaybe(['gallery','visits']);});
