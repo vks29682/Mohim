@@ -726,8 +726,19 @@ function fortRows(){
   var q=fq.q.trim().toLowerCase();
   var list=S.forts.filter(function(f){return(!fq.d||f.district===fq.d)&&(!fq.t||f.type===fq.t)&&(!q||(f.name+' '+(f.en||'')+' '+f.code).toLowerCase().indexOf(q)>=0);});
   $('#fcount').textContent=list.length+' / '+S.forts.length+' किल्ले';
-  $('#ftb').innerHTML=list.length?list.map(function(f){return'<tr><td class="num">'+esc(f.code)+'</td><td><b>'+esc(f.name)+'</b>'+(f.en?' <span class="muted small">'+esc(f.en)+'</span>':'')+'</td><td>'+esc(f.district)+'</td><td>'+esc(f.type)+'</td><td class="r num">'+hgt(f)+'</td><td><span class="badge d-'+esc(f.diff)+'">'+esc(f.diff)+'</span></td><td class="r num">'+visitors(f.code)+' / '+S.members.length+'</td>'+
+  $('#ftb').innerHTML=list.length?list.map(function(f){return'<tr><td class="num">'+esc(f.code)+'</td><td><b>'+esc(f.name)+'</b>'+(f.en?' <span class="muted small">'+esc(f.en)+'</span>':'')+'</td><td>'+esc(f.district)+'</td><td>'+esc(f.type)+'</td><td class="r num">'+hgt(f)+'</td><td><span class="badge d-'+esc(f.diff)+'">'+esc(f.diff)+'</span></td><td class="r num"><button class="btn sm" data-act="fort-vis" data-id="'+esc(f.code)+'" title="कोणी भेट दिली ते पहा">👥 '+visitors(f.code)+' / '+S.members.length+'</button></td>'+
     (isAdmin()?'<td><button class="btn sm" data-act="fort-edit" data-id="'+esc(f.code)+'">Edit</button> <button class="btn sm danger" data-act="fort-del" data-id="'+esc(f.code)+'">Delete</button></td>':'')+'</tr>';}).join(''):'<tr><td colspan="8" class="empty">कोणताही किल्ला सापडला नाही.</td></tr>';
+}
+/* किल्ल्याला कोणी कोणी भेट दिली (नाव + तारीख) */
+function fortVisitors(code){
+  var f=S.forts.find(function(x){return x.code===code;});if(!f)return;
+  var l=[];S.members.forEach(function(m){var t=(S.visits[m.id]||{})[code];if(t)l.push({m:m,t:t,n:visitCount(m.id,code)});});
+  l.sort(function(a,b){return new Date(b.t)-new Date(a.t);});
+  var rows=l.map(function(x,i){var d='';try{d=new Date(x.t).toLocaleDateString('mr-IN',{day:'numeric',month:'long',year:'numeric'});}catch(e){}
+    return '<li><span class="who-cell">'+avatar(x.m,'sm')+'<span><b>'+esc(x.m.name)+'</b>'+(x.n>1?' <span class="muted small">· '+x.n+' वेळा</span>':'')+'</span></span><span class="muted small">'+esc(d)+' · '+ago(x.t)+'</span></li>';}).join('');
+  openModal('<h2>'+esc(f.name)+'</h2><p class="muted small">'+esc(f.district)+' · '+esc(f.type)+' · भेट दिलेले '+l.length+' / '+S.members.length+' सदस्य</p>'+
+    (l.length?'<ul class="act" style="max-height:60vh;overflow:auto">'+rows+'</ul>':'<div class="empty">अजून कोणीही भेट दिलेली नाही.</div>')+
+    '<div class="row"><button class="btn" data-act="close">बंद करा</button></div>',true);
 }
 function nextCode(){var n=0;S.forts.forEach(function(f){var m=/^F(\d+)$/.exec(f.code);if(m)n=Math.max(n,+m[1]);});return'F'+('00'+(n+1)).slice(-3);}
 function fortForm(code){
@@ -1438,6 +1449,7 @@ document.addEventListener('click',function(e){
       openModal((am.photo?'<img class="big" src="'+esc(am.photo)+'" alt="">':'<div style="display:flex;justify-content:center">'+avatar(am,'lg').replace('class="av lg"','class="av lg big-av"')+'</div>')+'<h3>'+esc(am.name)+'</h3><div class="row"><button class="btn sm" data-act="close">बंद करा</button></div>',true);break;
     case'photo-rm':tmpPhoto='';var nm=document.querySelector('#sheet [name=name]');$('#phprev').innerHTML=avatar({name:(nm&&nm.value)||'?',photo:''},'lg');break;
     case'goto-trips':location.hash='#trips';break;
+    case'fort-vis':fortVisitors(id);break;
     case'pendpop-close':closePendPop();break;
     case'pendpop-go':closePendPop();if(id&&tour(id))tv.id=id;if(location.hash==='#trips')route();else location.hash='#trips';break;
     case'tour-open':tv.id=id;route();window.scrollTo(0,0);break;
