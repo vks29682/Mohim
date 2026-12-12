@@ -268,6 +268,13 @@ tr.best td{background:rgba(82,194,127,.12)}
 .pendbox li b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .pendbox li span{white-space:nowrap;font-size:12.5px}
 @media (max-width:720px){.pendbox{left:12px;top:12px;width:calc(100% - 24px);max-height:calc(100% - 24px)}.pendbox ul{grid-template-columns:repeat(2,minmax(0,1fr))}.pendbox li{font-size:12px;padding:3px 7px}.pendbox li span{font-size:11.5px}}
+/* पुढच्या ट्रिपचा countdown */
+.cdown{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.cd-num{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:84px;padding:8px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+.cd-num b{font-family:var(--font-display);font-weight:400;font-size:34px;line-height:1.1;color:var(--accent)}
+.cd-num small{font-size:12px;color:var(--muted);font-weight:600}
+.cd-t{flex:1;min-width:200px}.cd-t h3{margin:2px 0 4px}
+.cd-k{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--accent)}
 </style>
 <script>
 /* Light / Dark: आधी सेव्ह केलेली निवड, नसेल तर फोनची/सिस्टीमची सेटिंग */
@@ -677,6 +684,32 @@ function chart(id,cfg){
 }
 
 /* ---------- HOME ---------- */
+/* ----- पुढच्या ट्रिपचा countdown (Home) ----- */
+function dayStart(iso){var p=String(iso||'').slice(0,10).split('-');return p.length===3?new Date(+p[0],+p[1]-1,+p[2]):null;}
+function tripCountdown(){
+  var now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),D=864e5,c=[];
+  try{
+    if(canSeeTrips())COL.tours.forEach(function(t){
+      if(isClosed(t)||!canSeeTrip(t))return;var a=dayStart(t.date);if(!a)return;
+      var n=Math.max(1,+t.days||1),diff=Math.round((a-t0)/D);if(diff+n-1<0)return;
+      c.push({kind:'tour',f:tfort(t).name,date:t.date,days:n,diff:diff,parts:(t.parts||[]).length});
+    });
+    var pl=S.tripId&&livePolls().find(function(p){return p.id===S.tripId;});
+    if(pl&&!COL.tours.some(function(t){return t.pollId===pl.id;})){var a=dayStart(pl.date);
+      if(a){var n=Math.max(1,+pl.days||1),diff=Math.round((a-t0)/D);if(diff+n-1>=0){var ff=fortMap()[pl.fort];c.push({kind:'poll',f:ff?ff.name:'?',date:pl.date,days:n,diff:diff,parts:0});}}}
+  }catch(e){return '';}
+  if(!c.length)return '';
+  c.sort(function(x,y){var ox=x.diff<=0?-1:0,oy=y.diff<=0?-1:0;return ox!==oy?ox-oy:x.diff-y.diff;});
+  var x=c[0],big,small;
+  if(x.diff<0){big='🚩';small='ट्रिप सुरू आहे · दिवस '+(-x.diff+1)+'/'+x.days;}
+  else if(x.diff===0){big='आज';small='ट्रिप आहे!';}
+  else if(x.diff===1){big='उद्या';small='ट्रिप आहे';}
+  else{big=String(x.diff);small='दिवस बाकी';}
+  return '<div class="panel cdown"><div class="cd-num"><b class="num">'+big+'</b><small>'+small+'</small></div>'+
+    '<div class="cd-t"><span class="cd-k">🚩 पुढची ट्रिप'+(x.kind==='poll'?' · Poll मधून निश्चित':'')+'</span><h3>'+esc(x.f)+'</h3>'+
+    '<p class="muted small">'+fdate(x.date)+' · '+x.days+' दिवस'+(x.parts?' · '+x.parts+' सहभागी':'')+'</p></div>'+
+    '<button class="btn sm primary" data-act="'+(x.kind==='poll'?'poll':'goto-trips')+'">'+(x.kind==='poll'?'Poll पहा':'ट्रिप पहा')+'</button></div>';
+}
 function pageHome(){var pl=pendList(),HS=SLIDES.concat(pl.length?[PENDSLIDE]:[]);
   var st=stats(),ms=S.members.map(function(m){return{m:m,d:done(m.id)};}).sort(function(a,b){return b.d-a.d;});
   var acts=[];S.members.forEach(function(m){var v=S.visits[m.id]||{},fm=fortMap();Object.keys(v).forEach(function(c){if(fm[c])acts.push({m:m,f:fm[c],t:v[c]});});});
@@ -685,7 +718,7 @@ function pageHome(){var pl=pendList(),HS=SLIDES.concat(pl.length?[PENDSLIDE]:[])
   '<section class="hero" id="hero">'+HS.map(function(s,i){return'<div class="slide'+(i?'':' on')+'">'+scene(i,s)+'</div>';}).join('')+
   '<div class="hero-copy"><p class="eyebrow">महाराष्ट्र · '+st.nf+' किल्ले · '+st.nm+' सदस्य</p><h1>🚩धारकरी सह्याद्रीचा 🚩</h1><p class="hero-verse">धारकरी सह्याद्रीचा, वादळांशी खेळणारा;<br>शिखर सर करणारा, संकटांसमोर न झुकणारा!</p></div>'+
   pendHtml(pl)+'<div class="pcard" id="pcard"></div><div class="hero-cap" id="hcap">'+SLIDES[0].n+' · '+SLIDES[0].h+'</div><div class="dots">'+HS.map(function(s,i){return'<button data-act="slide" data-i="'+i+'" aria-label="'+esc(s.n)+'"'+(i?'':' class="on"')+'></button>';}).join('')+'</div></section>'+
-  '<div class="stack">'+
+  '<div class="stack">'+tripCountdown()+
   '<div class="grid g4">'+
    kpi('k1','Total Members',st.nm,'नोंदणीकृत सदस्य')+kpi('k2','Total Forts',st.nf,typeSub())+
    kpi('k3','Completed Visits',st.c,'गटाचे '+st.u+' किल्ले पूर्ण · '+pct(st.u,st.nf)+'%')+kpi('k4','Remaining Visits',st.r,'अजून कोणीही न केलेले किल्ले')+'</div>'+
@@ -1001,7 +1034,7 @@ document.addEventListener('click',function(e){
     case'logout':goOffline();ppSig='';closePendPop();session={u:'पाहुणा',role:'user',mid:null};if(currentPage()==='admin')location.hash='#home';route();toast('Logout झाले');break;
     case'newuser':newUserModal();break;
     case'poll':pollModal();break;
-    case'poll-vote':if(!session.mid){toast('मत देण्यासाठी Login करा',true);break;}P().forEach(function(p){p.votes=p.votes.filter(function(v){return v!==session.mid;});if(p.id===id)p.votes.push(session.mid);});save();pollModal();drawPollCard();break;
+    case'poll-vote':if(!session.mid){toast('मत देण्यासाठी Login करा',true);break;}var prevP=[];P().forEach(function(p){if(p.votes.indexOf(session.mid)>=0)prevP.push(p.id);p.votes=p.votes.filter(function(v){return v!==session.mid;});if(p.id===id)p.votes.push(session.mid);});save();var joined=syncVoteToTours(session.mid,prevP,id);pollModal();drawPollCard();if(joined)toast('मत नोंदवले · तुम्ही ट्रिपचे सहभागी म्हणून जोडले गेलात');break;
     case'poll-del':if(!isAdmin())break;S.polls=P().filter(function(p){return p.id!==id;});if(S.tripId===id)S.tripId=null;save();pollModal();drawPollCard();break;
     case'poll-fin':if(!isAdmin())break;S.tripId=S.tripId===id?null:id;save();pollModal();drawPollCard();break;
     case'slide':window.__slide&&window.__slide(+a.dataset.i);clearInterval(heroTimer);break;
@@ -1246,8 +1279,19 @@ function pendHtml(pl){
 var COLRDY={tours:false,bills:false,pays:false},FBDECIDED=false,PPKEY='gk-pendpop';
 function closePendPop(){var e=$('#pendpop');if(e)e.remove();}
 /* ----- trip list + detail ----- */
+/* Poll ला मत दिले की त्या Poll ची ट्रिप (असल्यास) मध्ये सदस्य आपोआप सहभागी; मत दुसरीकडे दिले तर आधीच्या ट्रिपमधून कमी (खर्च/पेमेंट नसेल तरच) */
+function syncVoteToTours(mid,prevIds,newId){
+  var joined=false;
+  COL.tours.forEach(function(t){
+    if(!t.pollId||isClosed(t)||t.status!==0)return;
+    if(t.pollId===newId){if(!isPart(t,mid)){t.parts=(t.parts||[]).concat([mid]);colPut('tours',t);joined=true;}}
+    else if(prevIds.indexOf(t.pollId)>=0&&isPart(t,mid)&&partFree(t,mid)){t.parts=t.parts.filter(function(x){return x!==mid;});colPut('tours',t);}
+  });
+  return joined;
+}
 function newTour(fort,date,days,title,pollId){
-  var t={id:'TO'+Date.now(),fort:fort,date:date,days:days,title:title||'',pollId:pollId||'',v:2,status:0,parts:[],log:[{s:0,t:nowIso(),by:session.u}],created:nowIso()};
+  var pv=pollId?P().find(function(p){return p.id===pollId;}):null,seed=pv?pv.votes.filter(function(m){return S.members.some(function(x){return x.id===m;});}):[];
+  var t={id:'TO'+Date.now(),fort:fort,date:date,days:days,title:title||'',pollId:pollId||'',v:2,status:0,parts:seed,log:[{s:0,t:nowIso(),by:session.u}],created:nowIso()};
   colPut('tours',t);return t;
 }
 var TVL={private:'🔒 Private (फक्त Admin)',members:'👥 Group Members only (सर्व लॉगिन सदस्य)',tmembers:'🧳 फक्त त्या ट्रिपचे सहभागी (ज्याने ट्रिप केली त्यालाच खर्च दिसेल)',public:'🌐 Public'};
@@ -1459,7 +1503,7 @@ document.addEventListener('click',function(e){
     case'tour-from-poll':
       if(!adm)break;var pl=P().find(function(p){return p.id===id;});if(!pl)break;
       if(COL.tours.some(function(x){return x.pollId===id;})){toast('या सूचनेची ट्रिप आधीच तयार आहे',true);break;}
-      tv.id=newTour(pl.fort,pl.date,pl.days,'',pl.id).id;S.tripId=pl.id;save();closeModal();location.hash='#trips';route();toast('ट्रिप तयार झाली. आता सदस्य सहभागी होऊ शकतात');break;
+      tv.id=newTour(pl.fort,pl.date,pl.days,'',pl.id).id;S.tripId=pl.id;save();closeModal();location.hash='#trips';route();toast('ट्रिप तयार झाली · मत दिलेले '+pl.votes.length+' सदस्य सहभागी म्हणून जोडले');break;
     case'tour-del':
       if(!adm)break;t=tour(id);if(!t)break;
       confirmModal('ही ट्रिप, तिचे सर्व खर्च व पेमेंट नोंदी हटतील.',function(){COL.bills.filter(function(b){return b.tid===id;}).forEach(function(b){colDel('bills',b.id);});COL.pays.filter(function(p){return p.tid===id;}).forEach(function(p){colDel('pays',p.id);});colDel('tours',id);tv.id=null;closeModal();route();toast('ट्रिप हटवली');});break;
