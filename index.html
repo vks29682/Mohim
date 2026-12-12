@@ -260,6 +260,14 @@ tr.best td{background:rgba(82,194,127,.12)}
 .emo-i input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 .fbrow{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
 .fbrow .em{font-size:24px;line-height:1}
+/* पेमेंट बाकी: सर्व सदस्य एकदम दिसावेत (जागेनुसार 2-4 स्तंभ) */
+.pendbox{width:calc(100% - 40px);max-width:800px;gap:5px}
+.pendbox .eyebrow{margin:0}
+.pendbox ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:4px 6px}
+.pendbox li{flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:6px;padding:3px 9px;font-size:13px;line-height:1.25;min-width:0}
+.pendbox li b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.pendbox li span{white-space:nowrap;font-size:12.5px}
+@media (max-width:720px){.pendbox{left:12px;top:12px;width:calc(100% - 24px);max-height:calc(100% - 24px)}.pendbox ul{grid-template-columns:repeat(2,minmax(0,1fr))}.pendbox li{font-size:12px;padding:3px 7px}.pendbox li span{font-size:11.5px}}
 </style>
 <script>
 /* Light / Dark: आधी सेव्ह केलेली निवड, नसेल तर फोनची/सिस्टीमची सेटिंग */
@@ -1217,9 +1225,9 @@ function pendList(){
 }
 function pendHtml(pl){
   if(!pl.length)return '';
-  return '<div class="pendbox"><p class="eyebrow">💰 पेमेंट बाकी · '+pl.length+' सदस्य</p><ul>'+
-    pl.slice(0,5).map(function(x){return '<li><b>'+esc(x.name)+'</b><span>'+rs(x.amt)+'</span><small>'+esc(x.forts.join(', '))+'</small></li>';}).join('')+'</ul>'+
-    (pl.length>5?'<small class="muted">+ आणखी '+(pl.length-5)+' सदस्य</small>':'')+
+  var fs=[];pl.forEach(function(x){x.forts.forEach(function(n){if(fs.indexOf(n)<0)fs.push(n);});});
+  return '<div class="pendbox"><p class="eyebrow">💰 पेमेंट बाकी · '+pl.length+' सदस्य'+(fs.length&&fs.length<=3?' · '+esc(fs.join(', ')):'')+'</p><ul>'+
+    pl.map(function(x){return '<li title="'+esc(x.forts.join(', '))+'"><b>'+esc(x.name)+'</b><span>'+rs(x.amt)+'</span></li>';}).join('')+'</ul>'+
     '<div><button class="btn sm primary" data-act="goto-trips">ट्रिप / पेमेंट पहा</button></div></div>';
 }
 
