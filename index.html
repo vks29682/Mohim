@@ -2386,7 +2386,7 @@ route();
 <!-- Firebase SDK (compat) : एक CDN बंद/ब्लॉक असेल तर आपोआप पुढचा CDN वापरतो -->
 <script>
 const firebaseConfig = {
-  apiKey: "AIzaSyCu2VqgMWNCYYAsmlAEMF_IiTvala9rGkQ",
+  apiKey: "__FIREBASE_API_KEY__",
   authDomain: "mohim-ff0b5.firebaseapp.com",
   projectId: "mohim-ff0b5",
   storageBucket: "mohim-ff0b5.firebasestorage.app",
@@ -2394,6 +2394,7 @@ const firebaseConfig = {
   appId: "1:600731202383:web:2280ea0bc36f4fa3fccb3a",
   measurementId: "G-4SC3C09LFG"
 };
+if(String(firebaseConfig.apiKey).indexOf('__FIREBASE')===0)console.error('Firebase API key placeholder बदललेला नाही: GitHub Actions secret FIREBASE_API_KEY सेट करा');
 (async function(){
   var V='10.12.2';
   var BASES=[
