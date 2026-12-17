@@ -721,7 +721,7 @@ function pageHome(){var pl=pendList(),HS=SLIDES.concat(pl.length?[PENDSLIDE]:[])
   '<div class="stack">'+tripCountdown()+
   '<div class="grid g4">'+
    kpi('k1','Total Members',st.nm,'नोंदणीकृत सदस्य')+kpi('k2','Total Forts',st.nf,typeSub())+
-   kpi('k3','Completed Visits',st.c,'गटाचे '+st.u+' किल्ले पूर्ण · '+pct(st.u,st.nf)+'%')+kpi('k4','Remaining Visits',st.r,'अजून कोणीही न केलेले किल्ले')+'</div>'+
+   kpi('k3','Completed Visits',st.u,'सर्व सदस्यांच्या एकूण भेटी '+st.c+' · '+pct(st.u,st.nf)+'% किल्ले पूर्ण')+kpi('k4','Remaining Visits',st.r,'अजून कोणीही न केलेले किल्ले')+'</div>'+
   '<div class="grid g2">'+
    '<div class="panel"><h3>Top Explorers</h3>'+(ms.length?'<div class="tw"><table><thead><tr><th>#</th><th>सदस्य</th><th class="r">पूर्ण किल्ले</th><th>प्रगती</th></tr></thead><tbody>'+
    ms.slice(0,5).map(function(x,i){var p=pct(x.d,st.nf);return'<tr><td class="num">'+(i+1)+'</td><td><div class="who-cell">'+avatar(x.m)+esc(x.m.name)+rankBadge(i,x.d)+'</div></td><td class="r num">'+x.d+'</td><td><div class="bar"><i style="width:'+p+'%"></i></div></td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">अजून सदस्य नाहीत.</div>')+'</div>'+
