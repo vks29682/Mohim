@@ -1185,7 +1185,7 @@ function listen(ref,onOk,onErr){
   UNSUBS.push(u);return u;
 }
 function stopListeners(){UNSUBS.splice(0).forEach(function(u){try{u();}catch(e){}});}
-function pushState(){if(!DB)return;var j=JSON.stringify(S);lastJ=j;fsSave(DB.doc('state/main'),{json:j}).catch(function(){});}
+function pushState(){if(!DB)return;var j=JSON.stringify(S);lastJ=j;fsSave(DB.doc('state/main'),{json:j}).catch(function(e){try{console.warn('state/main save failed:',e&&e.code,e&&e.message);}catch(x){}});}
 function compress(file,cb){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var m=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext('2d').drawImage(im,0,0,c.width,c.height);var q=.65,u=c.toDataURL('image/jpeg',q);while(u.length>180000&&q>.3){q-=.1;u=c.toDataURL('image/jpeg',q);}cb(u);};im.onerror=function(){cb('');};im.src=fr.result;};fr.readAsDataURL(file);}
 function readVisitPhoto(files){tmpVisit=[];$('#vprev').innerHTML='';Array.prototype.slice.call(files,0,1).forEach(function(f){compress(f,function(u){if(!u)return;tmpVisit.push(u);$('#vprev').insertAdjacentHTML('beforeend','<img src="'+u+'" alt="">');});});}
 function visitForm(code){
@@ -2425,7 +2425,10 @@ const firebaseConfig = {
     /* terminate झालेली instance पुन्हा वापरता येत नाही, म्हणून app नव्याने तयार करतो */
     await firebase.app().delete();
     firebase.initializeApp(firebaseConfig);
-    window.GK_DB=firebase.firestore();
+    var gdb=firebase.firestore();
+    /* काही नेटवर्कवर (ISP/firewall) WebChannel ब्लॉक असतो; तेव्हा आपोआप long-polling वापरतो */
+    try{gdb.settings({experimentalAutoDetectLongPolling:true,merge:true});}catch(e){console.warn('settings:',e&&e.message);}
+    window.GK_DB=gdb;
     window.dispatchEvent(new Event('gk-db'));
     /* Analytics ऐच्छिक: न चालले तरी app चालेल */
     try{ if(await loadLib('analytics',function(){return !!(firebase.analytics);}))firebase.analytics(); }catch(e){}
