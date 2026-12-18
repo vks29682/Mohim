@@ -850,8 +850,8 @@ function pollModal(){
   openModal('<h2>पुढची ट्रिप · Poll</h2><p class="muted small">प्रत्येक सदस्य एक किल्ला सुचवू शकतो व एक मत देऊ शकतो. सर्वाधिक मते असलेली ट्रिप ठरवता येते.</p><div class="plist">'+rows+'</div>'+form+'<div class="row"><button class="btn" data-act="close">बंद करा</button></div>',true);
 }
 
-function pollFortOpts(q,sel){q=(q||'').trim().toLowerCase();var l=S.forts.filter(function(f){return !q||(f.name+' '+f.district+' '+f.code).toLowerCase().indexOf(q)>=0;});
-  return l.length?l.map(function(f){return'<option value="'+esc(f.code)+'"'+(sel===f.code?' selected':'')+'>'+esc(f.name)+' ('+esc(f.district)+')</option>';}).join(''):'<option value="">— काहीही सापडले नाही —</option>';}
+function pollFortOpts(q,sel){q=(q||'').trim().toLowerCase();var l=S.forts.filter(function(f){return !q||(f.name+' '+(f.en||'')+' '+f.district+' '+f.code).toLowerCase().indexOf(q)>=0;});
+  return l.length?l.map(function(f){return'<option value="'+esc(f.code)+'"'+(sel===f.code?' selected':'')+'>'+esc(f.name)+(f.en?' · '+esc(f.en):'')+' ('+esc(f.district)+')</option>';}).join(''):'<option value="">— काहीही सापडले नाही —</option>';}
 document.addEventListener('input',function(e){
   if(!e.target||e.target.id!=='pq')return;var s=$('#pfort');if(!s)return;var cur=s.value;
   s.innerHTML=pollFortOpts(e.target.value,cur);
