@@ -1107,7 +1107,7 @@ document.addEventListener('submit',function(e){
     var pr=Promise.all((tmpVisit.length?[tmpVisit[0]]:['']).map(function(p,i){return addPhoto({id:tid+'_'+i,tid:tid,mid:mid,fort:code,date:dt,note:nt,photo:p,by:session.u});}));
     var iso=new Date(dt+'T12:00:00').toISOString(),v=S.visits[mid]=S.visits[mid]||{};if(!v[code]||new Date(v[code])<new Date(iso))v[code]=iso;
     save();pr.then(function(){closeModal();route();toast('भेट व फोटो जतन झाले');});return;}
-  if(f==='login'){var u=userCands(g('u')).find(function(x){return String(x.p)===g('p');});if(!u){toast('User ID किंवा Password चुकीचा',true);return;}session={u:u.u,role:u.role,mid:u.mid||null};if(u.mid)vs.m=u.mid;closeModal();route();toast('Login झाले');return;}
+  if(f==='login'){var u=userCands(g('u')).find(function(x){return String(x.p)===g('p');});if(!u){toast('User ID किंवा Password चुकीचा',true);return;}session={u:u.u,role:u.role,mid:u.mid||null};if(u.mid)vs.m=u.mid;closeModal();ppSig='';closePendPop();route();maybePendPop();toast('Login झाले');return;}
   if(f==='reset'){
     var ru=userCands(g('u'))[0],rm=ru&&ru.mid&&gm(ru.mid),ok=false;
     if(rm){if(g('how')==='phone'){var pa=g('proof').replace(/\D/g,'').slice(-10),pb=String(rm.phone||'').replace(/\D/g,'').slice(-10);ok=pa.length===10&&pa===pb;}
@@ -1858,7 +1858,24 @@ function myPend(){
   });
   return items.length?{items:items,amt:amt}:null;
 }
+/* Admin: मंजुरीच्या प्रतीक्षेतील पेमेंटचा popup */
+function maybeAdminPop(){
+  var ca=CA.filter(function(x){return x.status==='pending';}),tp=(COL.pays||[]).filter(function(p){return p.status==='pending';});
+  if(!ca.length&&!tp.length)return false;
+  var sig='adm:'+ca.concat(tp).map(function(x){return x.id;}).sort().join(',');
+  if(ppSig===sig)return true;
+  ppSig=sig;closePendPop();
+  var d=document.createElement('div');d.id='pendpop';d.className='pendpop';d.setAttribute('role','alertdialog');d.setAttribute('aria-label','मंजुरी बाकी पेमेंट');
+  d.innerHTML='<div class="pp-h"><b>🔔 '+(ca.length+tp.length)+' पेमेंट मंजुरीच्या प्रतीक्षेत</b><button class="btn sm" data-act="pendpop-close" aria-label="बंद करा">✕</button></div>'+
+    (ca.length?'<ul>'+ca.map(function(a){return '<li><b>'+esc(a.name||mname(a.mid))+'</b><span>'+rs(a.amount||0)+'</span><small>खर्च अंदाज · '+esc(fortName(a.fort))+'</small><button class="btn sm primary" data-act="ca-ok" data-id="'+esc(a.id)+'">परवानगी द्या</button><button class="btn sm" data-act="ca-rej" data-id="'+esc(a.id)+'">नाकारा</button></li>';}).join('')+'</ul>':'')+
+    (tp.length?'<ul>'+tp.map(function(p){var t=tour(p.tid);return '<li><b>'+esc(mname(p.mid))+'</b><span>'+rs(p.amount||0)+'</span><small>ट्रिप · '+esc(t?tfort(t).name:'')+'</small><button class="btn sm" data-act="pendpop-go" data-id="'+esc(p.tid)+'">ट्रिप पहा</button></li>';}).join('')+'</ul>':'')+
+    '<div class="row"><button class="btn sm" data-act="pendpop-close">नंतर</button></div>';
+  document.body.appendChild(d);
+  return true;
+}
 function maybePendPop(){
+  if(isAdmin()&&maybeAdminPop())return;
+  if(String(ppSig).indexOf('adm:')===0){closePendPop();ppSig='';}
   if(!FBDECIDED||(DB&&!(COLRDY.tours&&COLRDY.bills&&COLRDY.pays&&STATEREADY)))return;
   var mp=myPend();
   if(!mp){closePendPop();ppSig='';return;}
@@ -2173,7 +2190,7 @@ function initExtra(db){
     drawSiteLike();
   },function(){});
   listen(db.doc('settings/cost'),function(sn){if(sn.exists)fsSeen(sn.ref,sn.data());if(sn.exists)CS=Object.assign({on:false,fee:0,qr:'',note:''},sn.data());costSync();},function(){});
-  listen(db.collection('costaccess'),function(q){q.docs.forEach(function(d){fsSeen(d.ref,d.data());});CA=q.docs.map(function(d){return d.data();});costSync();},function(){});
+  listen(db.collection('costaccess'),function(q){q.docs.forEach(function(d){fsSeen(d.ref,d.data());});CA=q.docs.map(function(d){return d.data();});costSync();maybePendPop();},function(){});
 }
 
 /* =====================================================================
@@ -2291,7 +2308,7 @@ document.addEventListener('click',function(e){
       var ca=CA.find(function(x){return x.id===id;});if(!ca)break;
       ca.status=act==='ca-ok'?'ok':'rejected';ca.appr={by:session.u,t:nowIso()};
       if(act==='ca-ok')ca.exp=Date.now()+hoursOf()*3600000;
-      caPut(ca);refreshCaAdmin();drawChrome();
+      caPut(ca);refreshCaAdmin();drawChrome();maybePendPop();
       toast(act==='ca-ok'?'परवानगी दिली ('+hoursOf()+' तास)':'नाकारले');break;
     case'ca-revoke':
       if(!isAdmin())break;
