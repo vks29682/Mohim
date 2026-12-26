@@ -883,7 +883,7 @@ function pageVisits(){try{mergeMembers();}catch(e){}
 function updateVList(){
   var m=S.members.find(function(x){return x.id===vs.m;}),v=S.visits[vs.m]||{},nf=S.forts.length,d=done(vs.m),p=pct(d,nf),q=vs.q.trim().toLowerCase();
   $('#vsum').innerHTML='<div class="who-cell">'+ring(p,64,7)+'<div><b>'+esc(m.name)+'</b><div class="muted small num">पूर्ण '+d+' · बाकी '+(nf-d)+' · एकूण '+nf+'</div></div></div>';
-  var ok=canTick(vs.m);$('#vnote').innerHTML=ok?'':'<p class="note" style="margin-top:12px">'+(loggedIn()?'हे दुसऱ्या सदस्याचे आहे, फक्त पाहण्यासाठी. तुम्ही फक्त स्वतःचे किल्ले टिक करू शकता.':'टिक करण्यासाठी आधी Login करा. तुम्ही फक्त स्वतःचे किल्ले टिक करू शकता.')+'</p>';
+  var ok=canTick(vs.m);$('#vnote').innerHTML=ok?(vPayOn()&&!isAdmin()?'<p class="note" style="margin-top:12px">'+vStatus(vs.m)+'</p>':''):'<p class="note" style="margin-top:12px">'+(loggedIn()?'हे दुसऱ्या सदस्याचे आहे, फक्त पाहण्यासाठी. तुम्ही फक्त स्वतःचे किल्ले टिक करू शकता.':'टिक करण्यासाठी आधी Login करा. तुम्ही फक्त स्वतःचे किल्ले टिक करू शकता.')+'</p>';
   var list=S.forts.filter(function(f){var dn=!!v[f.code];return(!vs.d||f.district===vs.d)&&(!vs.st||(vs.st==='y')===dn)&&(!q||(f.name+' '+(f.en||'')+' '+f.code).toLowerCase().indexOf(q)>=0);});
   $('#vlist').innerHTML=list.length?list.map(function(f){var dn=v[f.code];
     return'<label class="vrow'+(dn?' is-done':'')+(ok?'':' ro')+'"><input type="checkbox" data-tick="'+esc(f.code)+'"'+(dn?' checked':'')+(ok?'':' disabled')+'><span class="box" aria-hidden="true">✓</span><span class="t"><b>'+esc(f.name)+'</b><span class="muted small">'+esc(f.district)+' · '+esc(f.type)+' · <span class="d-'+esc(f.diff)+'">'+esc(f.diff)+'</span></span></span><span class="muted small">'+(dn?fmtDate(dn)+' · '+visitCount(vs.m,f.code)+'×':'')+'</span>'+(ok?'<button type="button" class="btn sm" data-act="visit-add" data-id="'+esc(f.code)+'">+ भेट/फोटो</button>':'')+(dn?'<button type="button" class="btn sm" data-act="visit-list" data-id="'+esc(f.code)+'">भेटी</button>':'')+'</label>';}).join(''):'<div class="panel empty" style="grid-column:1/-1">कोणताही किल्ला सापडला नाही.</div>';
@@ -1099,7 +1099,7 @@ document.addEventListener('change',function(e){
 document.addEventListener('submit',function(e){
   var f=e.target.dataset&&e.target.dataset.form;if(!f)return;e.preventDefault();
   var d=new FormData(e.target),g=function(k){return String(d.get(k)||'').trim();};
-  if(f==='visit'){var code=e.target.dataset.fort;if(!canTick(vs.m))return;
+  if(f==='visit'){var code=e.target.dataset.fort;if(!canTick(vs.m))return;if(!canVisitPay(vs.m)){visitPayModal(vs.m);return;}
     var tid='T'+Date.now(),dt=g('date')||today(),nt=g('note'),mid=vs.m;
     if((S.visits[mid]||{})[code]&&!VR.some(function(x){return x.mid===mid&&x.fort===code;}))addPhoto({id:'L'+tid,tid:'L'+tid,mid:mid,fort:code,date:String(S.visits[mid][code]).slice(0,10),note:'',photo:'',by:session.u});
     var ex=VR.find(function(x){return x.mid===mid&&x.fort===code&&x.date===dt;});
@@ -1211,6 +1211,7 @@ function compress(file,cb){var fr=new FileReader();fr.onload=function(){var im=n
 function readVisitPhoto(files){tmpVisit=[];$('#vprev').innerHTML='';Array.prototype.slice.call(files,0,1).forEach(function(f){compress(f,function(u){if(!u)return;tmpVisit.push(u);$('#vprev').insertAdjacentHTML('beforeend','<img src="'+u+'" alt="">');});});}
 function visitForm(code){
   if(!canTick(vs.m)){toast('फक्त स्वतःच्या भेटी नोंदवता येतात',true);return;}
+  if(!canVisitPay(vs.m)){visitPayModal(vs.m);return;}
   tmpVisit=[];var f=fortMap()[code];
   openModal('<h2>'+esc(f.name)+' · भेट नोंदवा</h2>'+(visitCount(vs.m,code)?'<p class="muted small">आधी '+visitCount(vs.m,code)+' वेळा भेट दिली आहे. नवीन भेटीसाठी वेगळी तारीख निवडा.</p>':'')+'<form class="form" data-form="visit" data-fort="'+esc(code)+'"><label>भेटीची तारीख<input type="date" name="date" max="'+today()+'" value="'+today()+'" required></label><label>आठवण / टिप (ऐच्छिक)<input name="note" maxlength="140"></label><label>एक फोटो (ऐच्छिक, टाकल्यास सर्वांना गॅलरीत दिसेल)<input id="visit-in" type="file" accept="image/*"></label><div class="tprev" id="vprev"></div><div class="row"><button class="btn primary" type="submit">भेट जतन करा</button><button class="btn" type="button" data-act="close">रद्द</button></div></form>');
 }
@@ -1867,7 +1868,7 @@ function maybeAdminPop(){
   ppSig=sig;closePendPop();
   var d=document.createElement('div');d.id='pendpop';d.className='pendpop';d.setAttribute('role','alertdialog');d.setAttribute('aria-label','मंजुरी बाकी पेमेंट');
   d.innerHTML='<div class="pp-h"><b>🔔 '+(ca.length+tp.length)+' पेमेंट मंजुरीच्या प्रतीक्षेत</b><button class="btn sm" data-act="pendpop-close" aria-label="बंद करा">✕</button></div>'+
-    (ca.length?'<ul>'+ca.map(function(a){return '<li><b>'+esc(a.name||mname(a.mid))+'</b><span>'+rs(a.amount||0)+'</span><small>खर्च अंदाज · '+esc(fortName(a.fort))+'</small><button class="btn sm primary" data-act="ca-ok" data-id="'+esc(a.id)+'">परवानगी द्या</button><button class="btn sm" data-act="ca-rej" data-id="'+esc(a.id)+'">नाकारा</button></li>';}).join('')+'</ul>':'')+
+    (ca.length?'<ul>'+ca.map(function(a){return '<li><b>'+esc(a.name||mname(a.mid))+'</b><span>'+rs(a.amount||0)+'</span><small>'+(a.kind==='visit'?'':'खर्च अंदाज · ')+esc(reqLabel(a))+'</small><button class="btn sm primary" data-act="ca-ok" data-id="'+esc(a.id)+'">परवानगी द्या</button><button class="btn sm" data-act="ca-rej" data-id="'+esc(a.id)+'">नाकारा</button></li>';}).join('')+'</ul>':'')+
     (tp.length?'<ul>'+tp.map(function(p){var t=tour(p.tid);return '<li><b>'+esc(mname(p.mid))+'</b><span>'+rs(p.amount||0)+'</span><small>ट्रिप · '+esc(t?tfort(t).name:'')+'</small><button class="btn sm" data-act="pendpop-go" data-id="'+esc(p.tid)+'">ट्रिप पहा</button></li>';}).join('')+'</ul>':'')+
     '<div class="row"><button class="btn sm" data-act="pendpop-close">नंतर</button></div>';
   document.body.appendChild(d);
@@ -2217,6 +2218,29 @@ function caPut(o){
   if(DB)return fsSave(DB.collection('costaccess').doc(o.id),o).catch(function(){toast('सेव्ह झाले नाही (Firestore Rules तपासा)',true);});
   saveCa();return Promise.resolve();
 }
+/* ----- भेट नोंदणी पेमेंट: १ वर्ष (renew) किंवा आजीवन ----- */
+var LIFE=4102444800000;
+function vPayOn(){return !!CS.vOn&&(CS.vYear>0||CS.vLife>0);}
+function vReqs(mid){return CA.filter(function(a){return a.kind==='visit'&&a.mid===mid;}).sort(function(a,b){return a.t<b.t?1:-1;});}
+function vExp(mid){return vReqs(mid).reduce(function(m,a){return a.status==='ok'&&a.exp>m?a.exp:m;},0);}
+function canVisitPay(mid){return isAdmin()||!vPayOn()||vExp(mid)>Date.now();}
+function vPlan(p){return p==='life'?'आजीवन':'१ वर्ष';}
+function reqLabel(a){return a.kind==='visit'?'भेट नोंदणी · '+vPlan(a.plan):fortName(a.fort);}
+function vStatus(mid){
+  var x=vExp(mid),pend=vReqs(mid).some(function(a){return a.status==='pending';});
+  var t=x>=LIFE?'✓ आजीवन सदस्यत्व':x>Date.now()?'✓ भेट नोंदणी '+new Date(x).toLocaleDateString('mr-IN',{day:'numeric',month:'long',year:'numeric'})+' पर्यंत चालू':x?'⌛ सदस्यत्वाची मुदत संपली':'💳 भेट नोंदणीसाठी पेमेंट आवश्यक (सदस्य नोंदणी मोफत)';
+  return t+(pend?' · ⏳ पेमेंट मंजुरी प्रतीक्षेत':x<LIFE?' <button class="btn sm primary" data-act="vpay" data-id="'+esc(mid)+'">'+(x?'Renew करा':'पेमेंट करा')+'</button>':'');
+}
+function visitPayModal(mid){
+  var m=gm(mid)||{},l=vReqs(mid)[0],x=vExp(mid);tmpShot='';
+  if(l&&l.status==='pending'){openModal('<h2>पेमेंट तपासणीत आहे</h2><p>Admin ने मंजुरी दिल्यावर भेट नोंदवता येईल.</p><div class="row"><button class="btn sm" data-act="close">ठीक</button></div>',true);return;}
+  var o='';
+  if(CS.vYear>0)o+='<option value="year">१ वर्ष — '+rs(CS.vYear)+(x>Date.now()?' (मुदत १ वर्षाने वाढेल)':'')+'</option>';
+  if(CS.vLife>0)o+='<option value="life">आजीवन — '+rs(CS.vLife)+'</option>';
+  openModal('<h2>भेट नोंदणी पेमेंट</h2>'+(l&&l.status==='rejected'?'<p class="note">✗ मागचे पेमेंट नाकारले. बरोबर screenshot सह पुन्हा पाठवा.</p>':'')+
+    (CS.qr?'<img class="big" src="'+esc(CS.qr)+'" alt="पेमेंट QR" style="max-height:240px;width:auto;max-width:100%;background:#fff">':'<p class="note">QR उपलब्ध नाही. Admin शी संपर्क करा.</p>')+(CS.note?'<p class="muted small">'+esc(CS.note)+'</p>':'')+
+    '<form class="form" data-form="vpay" data-mid="'+esc(mid)+'"><label>योजना<select name="plan">'+o+'</select></label><label>Transaction / UTR नंबर (ऐच्छिक)<input name="utr" maxlength="40"></label><label>पेमेंट screenshot<input id="ca_shot" type="file" accept="image/*" required></label><div class="tprev" id="ca_shotprev"></div><div class="row"><button class="btn primary" type="submit">Admin कडे पाठवा</button><button class="btn sm" type="button" data-act="close">रद्द</button></div></form>');
+}
 function caBadge(a){
   if(a.status==='ok')return a.exp>Date.now()?'<span class="badge d-सोपे">✓ चालू</span>':'<span class="badge d-कठीण">⌛ मुदत संपली</span>';
   return a.status==='pending'?'<span class="badge d-मध्यम">⏳ मंजुरी प्रतीक्षेत</span>':'<span class="badge d-अतिकठीण">✗ नाकारले</span>';
@@ -2247,14 +2271,18 @@ function costAdminHtml(){
     fld('वैधता (तास)','<input id="ca_hrs" type="number" min="0.01" step="any" value="'+hoursOf()+'">','ca_hrs')+
     fld('UPI ID / सूचना (ऐच्छिक)','<input id="ca_note" maxlength="120" value="'+esc(CS.note||'')+'">','ca_note')+
     fld('QR code चा फोटो','<input id="ca_qr" type="file" accept="image/*">','ca_qr')+
-  '</div><div class="tprev" id="ca_qrprev">'+(CS.qr?'<img src="'+esc(CS.qr)+'" alt="QR" style="width:120px;height:120px;background:#fff">':'')+'</div><div class="row" style="margin-top:10px"><button class="btn primary" data-act="ca-save">जतन करा</button></div>'+
+  '</div><h3 class="cost-sec">भेट नोंदणी पेमेंट (QR आणि UPI वरीलप्रमाणे)</h3><div class="filters">'+
+    fld('पेमेंट आवश्यक?','<select id="ca_von"><option value="0">नाही (मोफत)</option><option value="1"'+(CS.vOn?' selected':'')+'>हो</option></select>','ca_von')+
+    fld('१ वर्षाची रक्कम (₹)','<input id="ca_vy" type="number" min="0" value="'+(CS.vYear||'')+'">','ca_vy')+
+    fld('आजीवन रक्कम (₹)','<input id="ca_vl" type="number" min="0" value="'+(CS.vLife||'')+'">','ca_vl')+
+    '</div><div class="tprev" id="ca_qrprev">'+(CS.qr?'<img src="'+esc(CS.qr)+'" alt="QR" style="width:120px;height:120px;background:#fff">':'')+'</div><div class="row" style="margin-top:10px"><button class="btn primary" data-act="ca-save">जतन करा</button></div>'+
   '<h3 class="cost-sec">पेमेंट विनंत्या'+(costPendN()?' · '+costPendN()+' प्रतीक्षेत':'')+'</h3><div class="plist">'+
   (list.length?list.map(function(a){
     var acts='';
     if(a.status==='pending')acts+='<button class="btn sm primary" data-act="ca-ok" data-id="'+esc(a.id)+'">पेमेंट मिळाले — परवानगी द्या</button><button class="btn sm" data-act="ca-rej" data-id="'+esc(a.id)+'">नाकारा</button>';
     acts+='<button class="btn sm danger" data-act="ca-revoke" data-id="'+esc(a.id)+'">'+(a.status==='ok'&&a.exp>Date.now()?'परवानगी काढा':'हटवा')+'</button>';
     return '<div class="prow'+(a.status==='ok'&&a.exp>Date.now()?' fin':'')+'">'+(a.photo?'<img src="'+esc(a.photo)+'" alt="screenshot" data-act="ca-shot" data-id="'+esc(a.id)+'" style="width:48px;height:48px;object-fit:cover;border-radius:6px;cursor:pointer">':'')+
-      '<div class="t"><b>'+esc(a.name||mname(a.mid))+'</b>'+(a.phone?' · '+esc(a.phone):'')+' · <b class="num">'+rs(a.amount||0)+'</b> '+caBadge(a)+'<div class="small">🚩 '+esc(fortName(a.fort))+'</div><div class="small muted">'+(a.utr?'UTR: '+esc(a.utr)+' · ':'')+fmtDT(a.t)+(a.status==='ok'&&a.exp?' · मुदत: '+fmtDT(a.exp)+' पर्यंत':'')+'</div></div><div class="pa">'+acts+'</div></div>';
+      '<div class="t"><b>'+esc(a.name||mname(a.mid))+'</b>'+(a.phone?' · '+esc(a.phone):'')+' · <b class="num">'+rs(a.amount||0)+'</b> '+caBadge(a)+'<div class="small">🚩 '+esc(reqLabel(a))+'</div><div class="small muted">'+(a.utr?'UTR: '+esc(a.utr)+' · ':'')+fmtDT(a.t)+(a.status==='ok'&&a.exp?' · मुदत: '+fmtDT(a.exp)+' पर्यंत':'')+'</div></div><div class="pa">'+acts+'</div></div>';
   }).join(''):'<div class="empty">अजून विनंती नाही.</div>')+'</div></div>';
 }
 function refreshCaAdmin(){
@@ -2264,6 +2292,7 @@ function refreshCaAdmin(){
 }
 function costSync(){
   if(isAdmin())drawChrome();
+  if(currentPage()==='visits'&&$('#vlist'))updateVList();
   if(currentPage()!=='cost')return;
   var sig=gateSigNow(),shown=!!$('#cres .cagate');
   if(sig!==gateSig&&$('#modal').hidden){
@@ -2300,16 +2329,20 @@ document.addEventListener('click',function(e){
     case'ca-save':
       if(!isAdmin())break;
       var nf=Math.max(0,parseFloat(cv('ca_fee'))||0),non=cv('ca_on')==='1',nh=parseFloat(cv('ca_hrs'));
-      CS={on:non,fee:nf,hours:nh>0?nh:24,note:cv('ca_note').trim(),qr:tmpQr||CS.qr||''};tmpQr='';
+      CS=Object.assign({},CS,{on:non,fee:nf,hours:nh>0?nh:24,note:cv('ca_note').trim(),qr:tmpQr||CS.qr||'',vOn:cv('ca_von')==='1',vYear:Math.max(0,parseFloat(cv('ca_vy'))||0),vLife:Math.max(0,parseFloat(cv('ca_vl'))||0)});tmpQr='';
       if(DB)fsSave(DB.doc('settings/cost'),CS).catch(function(){toast('सेव्ह झाले नाही (Firestore Rules तपासा)',true);});else saveCs();
       toast(non&&!nf?'पेमेंट चालू करण्यासाठी रक्कम टाका':'जतन झाले',non&&!nf);refreshCaAdmin();break;
     case'ca-ok':case'ca-rej':
       if(!isAdmin())break;
       var ca=CA.find(function(x){return x.id===id;});if(!ca)break;
       ca.status=act==='ca-ok'?'ok':'rejected';ca.appr={by:session.u,t:nowIso()};
-      if(act==='ca-ok')ca.exp=Date.now()+hoursOf()*3600000;
+      if(act==='ca-ok'){
+        if(ca.kind!=='visit')ca.exp=Date.now()+hoursOf()*3600000;
+        else if(ca.plan==='life')ca.exp=LIFE;
+        else{var nd=new Date(Math.max(Date.now(),vExp(ca.mid)));nd.setFullYear(nd.getFullYear()+1);ca.exp=Math.min(LIFE,nd.getTime());}
+      }
       caPut(ca);refreshCaAdmin();drawChrome();maybePendPop();
-      toast(act==='ca-ok'?'परवानगी दिली ('+hoursOf()+' तास)':'नाकारले');break;
+      toast(act==='ca-ok'?'परवानगी दिली ('+(ca.kind==='visit'?vPlan(ca.plan):hoursOf()+' तास')+')':'नाकारले');break;
     case'ca-revoke':
       if(!isAdmin())break;
       CA=CA.filter(function(x){return x.id!==id;});
@@ -2318,6 +2351,7 @@ document.addEventListener('click',function(e){
     case'ca-shot':
       var cs1=CA.find(function(x){return x.id===id;});if(!cs1||!cs1.photo)break;
       openModal('<img class="big" src="'+esc(cs1.photo)+'" alt=""><h3 style="margin-top:10px">'+esc(mname(cs1.mid))+' · '+rs(cs1.amount||0)+'</h3><p class="muted small">'+(cs1.utr?'UTR: '+esc(cs1.utr)+' · ':'')+fmtDT(cs1.t)+'</p><div class="row"><button class="btn sm" data-act="close">बंद करा</button></div>',true);break;
+    case'vpay':visitPayModal(id);break;
     case'cost-run':runCost();break;
     case'cost-gps':useGps();break;
     case'cost-share':shareCost();break;
@@ -2347,7 +2381,7 @@ document.addEventListener('input',function(e){
   else if(t.id&&t.id.indexOf('c_')===0&&$('#c_fort')){var lr=COST.last;readCost();COST.last=lr;}
 });
 document.addEventListener('submit',function(e){
-  var fm=e.target.dataset&&e.target.dataset.form;if(fm!=='cmt'&&fm!=='hotel'&&fm!=='caform')return;
+  var fm=e.target.dataset&&e.target.dataset.form;if(fm!=='cmt'&&fm!=='hotel'&&fm!=='caform'&&fm!=='vpay')return;
   e.preventDefault();
   var form=e.target,d=new FormData(form),g=function(k){return String(d.get(k)||'').trim();};
   if(fm==='cmt'){
@@ -2361,6 +2395,16 @@ document.addEventListener('submit',function(e){
       if(DB)fsSave(DB.collection('pcomments').doc(c.id),c).catch(function(){toast('कमेंट सेव्ह झाली नाही (Firestore Rules तपासा)',true);});else saveCm();
       form.elements.tx.value='';drawCmts(pid);
       if(currentPage()==='gallery')drawGallery();
+    });
+    return;
+  }
+  if(fm==='vpay'){
+    var vm=form.dataset.mid,pl=g('plan'),mem=gm(vm)||{};
+    if(!canTick(vm)||(pl!=='year'&&pl!=='life'))return;
+    if(!tmpShot){toast('पेमेंट screenshot निवडा',true);return;}
+    vkReady().then(function(){
+      caPut({id:'R'+Date.now()+Math.random().toString(36).slice(2,6),kind:'visit',plan:pl,fort:'VISIT',dv:VKS.dv,ip:VKS.ip,mid:vm,name:mem.name||'',phone:mem.phone||'',status:'pending',amount:pl==='life'?CS.vLife:CS.vYear,utr:g('utr'),photo:tmpShot,t:nowIso()});
+      tmpShot='';closeModal();if(currentPage()==='visits')updateVList();toast('Admin कडे पाठवले');
     });
     return;
   }
