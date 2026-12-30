@@ -1256,7 +1256,7 @@ function isPart(t,mid){return !!mid&&(t.parts||[]).indexOf(mid)>=0;}
 /* हिशोब: हिस्सा = बिलांची रक्कम / हिस्सेदार; द्यायचे = हिस्सा − स्वतः केलेला खर्च; बाकी = द्यायचे − मंजूर पेमेंट */
 function calc(t){
   var parts=t.parts||[],res={},total=0;
-  function ens(m){if(!res[m])res[m]={share:0,spent:0,paid:0,wait:0,adv:0,got:0};return res[m];}
+  function ens(m){if(!res[m])res[m]={share:0,spent:0,paid:0,wait:0};return res[m];}
   parts.forEach(ens);
   COL.bills.filter(function(b){return b.tid===t.id;}).forEach(function(b){
     total+=b.amount;ens(b.by).spent+=b.amount;
@@ -1266,11 +1266,11 @@ function calc(t){
   var coll=0;
   COL.pays.filter(function(p){return p.tid===t.id;}).forEach(function(p){
     var r=ens(p.mid);
-    if(p.status==='ok'){r.paid+=p.amount;coll+=p.amount;if(p.adv){r.adv+=p.amount;ens(p.to||'ADMIN').got+=p.amount;}}else if(p.status==='pending')r.wait+=p.amount;
+    if(p.status==='ok'){r.paid+=p.amount;coll+=p.amount;}else if(p.status==='pending')r.wait+=p.amount;
   });
   var leftSum=0,creditSum=0;
   Object.keys(res).forEach(function(m){
-    var r=res[m];r.due=r.share-r.spent;r.bal=r.due-r.paid+r.got;
+    var r=res[m];r.due=r.share-r.spent;r.bal=r.due-r.paid;
     r.left=Math.max(0,Math.round(r.bal*100)/100);r.credit=Math.max(0,Math.round(-r.bal*100)/100);
     leftSum+=r.left;creditSum+=r.credit;
   });
@@ -1351,7 +1351,6 @@ function payRow(p,t){
   var ap=(p.appr||[]).filter(function(a){return a.id!=='AUTO';}).map(function(a){return esc(a.name);}).join(', ');
   var nUser=(p.appr||[]).filter(function(a){return a.id!=='ADMIN'&&a.id!=='AUTO';}).length;
   var info=p.mode==='online'?'स्क्रीनशॉट पुरावा '+(p.photo?'जोडला':'नाही'):(p.status==='pending'?'मंजुरी: '+nUser+'/2 सदस्य किंवा Admin'+(ap?' · झाले: '+ap:''):(ap?'मंजूर केले: '+ap:''));
-  if(p.adv)info='💰 अग्रिम → '+esc(mname(p.to||'ADMIN'))+' · '+info;
   var me=session.mid,adm=isAdmin(),acts='';
   if(canApprove(p,t))acts+=`<button class="btn sm primary" data-act="pay-ok" data-id="${esc(p.id)}">${adm?'मंजूर (Admin)':'मंजूर करा'}</button>`;
   if(adm&&p.status!=='rejected')acts+=`<button class="btn sm" data-act="pay-rej" data-id="${esc(p.id)}">नाकारा</button>`;
@@ -1409,15 +1408,13 @@ function tripDetail(t){
     h+=`<div class="row"><button class="btn" data-act="pay-add" data-id="${esc(t.id)}">+ पेमेंट नोंदवा (Admin)</button></div>`;
   }
 
-  if(!isClosed(t)&&(adm||isPart(t,me)))h+=`<div class="row"><button class="btn primary" data-act="pay-adv" data-id="${esc(t.id)}">💰 अग्रिम (Advance) पेमेंट</button></div>`;
-
   /* per-person table */
-  var keys=Object.keys(c.res),sT={spent:0,share:0,due:0,paid:0,left:0,adv:0,got:0};
-  h+=`<div class="panel"><h3>सदस्यवार हिशोब</h3><div class="tw"><table><thead><tr><th>सदस्य</th><th class="r">स्वतः केलेला खर्च</th><th class="r">हिस्सा</th><th class="r">द्यायचे (हिस्सा − खर्च)</th><th class="r">अग्रिम दिला</th><th class="r">इतर दिले</th><th class="r">अग्रिम जमा घेतला</th><th class="r">बाकी</th></tr></thead><tbody>`+
+  var keys=Object.keys(c.res),sT={spent:0,share:0,due:0,paid:0,left:0};
+  h+=`<div class="panel"><h3>सदस्यवार हिशोब</h3><div class="tw"><table><thead><tr><th>सदस्य</th><th class="r">स्वतः केलेला खर्च</th><th class="r">हिस्सा</th><th class="r">द्यायचे (हिस्सा − खर्च)</th><th class="r">दिले</th><th class="r">बाकी</th></tr></thead><tbody>`+
   (keys.length?keys.map(function(m){
-    var r=c.res[m];sT.spent+=r.spent;sT.share+=r.share;sT.due+=Math.max(0,r.due);sT.paid+=r.paid;sT.left+=r.left;sT.adv+=r.adv;sT.got+=r.got;
-    return `<tr${m===me?' style="background:var(--surface-2)"':''}><td><div class="who-cell">${gm(m)?avatar(gm(m),'sm'):''}${esc(mname(m))}</div></td><td class="r num">${rs(r.spent)}</td><td class="r num">${rs(r.share)}</td><td class="r num">${rs(Math.max(0,r.due))}</td><td class="r num">${rs(r.adv)}</td><td class="r num">${rs(r.paid-r.adv)}</td><td class="r num">${rs(r.got)}</td><td class="r">${r.left>0?`<b style="color:var(--bad)">${rs(r.left)}</b>`:r.credit>0.009?`<span style="color:var(--ok)">परत ${rs(r.credit)}</span>`:'<span style="color:var(--ok)">✓ पूर्ण</span>'}</td></tr>`;
-  }).join('')+`<tr><td><b>एकूण</b></td><td class="r num"><b>${rs(sT.spent)}</b></td><td class="r num"><b>${rs(sT.share)}</b></td><td class="r num"><b>${rs(sT.due)}</b></td><td class="r num"><b>${rs(sT.adv)}</b></td><td class="r num"><b>${rs(sT.paid-sT.adv)}</b></td><td class="r num"><b>${rs(sT.got)}</b></td><td class="r num"><b>${rs(sT.left)}</b></td></tr>`:'<tr><td colspan="8" class="empty">अजून सहभागी नाहीत.</td></tr>')+`</tbody></table></div></div>`;
+    var r=c.res[m];sT.spent+=r.spent;sT.share+=r.share;sT.due+=Math.max(0,r.due);sT.paid+=r.paid;sT.left+=r.left;
+    return `<tr${m===me?' style="background:var(--surface-2)"':''}><td><div class="who-cell">${gm(m)?avatar(gm(m),'sm'):''}${esc(mname(m))}</div></td><td class="r num">${rs(r.spent)}</td><td class="r num">${rs(r.share)}</td><td class="r num">${rs(Math.max(0,r.due))}</td><td class="r num">${rs(r.paid)}</td><td class="r">${r.left>0?`<b style="color:var(--bad)">${rs(r.left)}</b>`:r.credit>0.009?`<span style="color:var(--ok)">परत ${rs(r.credit)}</span>`:'<span style="color:var(--ok)">✓ पूर्ण</span>'}</td></tr>`;
+  }).join('')+`<tr><td><b>एकूण</b></td><td class="r num"><b>${rs(sT.spent)}</b></td><td class="r num"><b>${rs(sT.share)}</b></td><td class="r num"><b>${rs(sT.due)}</b></td><td class="r num"><b>${rs(sT.paid)}</b></td><td class="r num"><b>${rs(sT.left)}</b></td></tr>`:'<tr><td colspan="6" class="empty">अजून सहभागी नाहीत.</td></tr>')+`</tbody></table></div></div>`;
 
   /* bills */
   var canBill=!closed&&(adm||isPart(t,me)),bills=COL.bills.filter(function(b){return b.tid===t.id;}).sort(function(a,b){return a.date<b.date?1:-1;});
@@ -1469,16 +1466,15 @@ function fbPanel(t,pays){
    (r.length?`<p class="muted small" style="margin-bottom:10px">सरासरी: <b>${emoOf(Math.round(avg))} ${avg.toFixed(1)}/5</b> · ${r.length} अभिप्राय</p>`:'')+
    (l.length?`<div class="plist">`+l.map(function(p){return `<div class="fbrow"><span class="em">${p.fb?emoOf(p.fb):'💬'}</span><div><b>${esc(mname(p.mid))}</b> <span class="muted small">· ${fdate(p.date)}</span>${p.sg?`<div>${esc(p.sg)}</div>`:''}</div></div>`;}).join('')+`</div>`:'<div class="empty">अजून अभिप्राय / सूचना नाही.</div>')+`</div>`;
 }
-function payForm(tid,isAdv){
+function payForm(tid){
   var t=tour(tid),me=session.mid,adm=isAdmin();
   if(!t)return;
   if(!adm&&!isPart(t,me)){toast('फक्त सहभागी पेमेंट करू शकतात',true);return;}
   var c=calc(t),parts=t.parts||[],def=adm?(parts[0]||''):me,left=def&&c.res[def]?c.res[def].left:0;
   tmpPay='';
-  openModal(`<h2>${isAdv?'अग्रिम पेमेंट':'पेमेंट नोंदवा'}</h2><form class="form" data-form="pay" data-tid="${esc(tid)}">
-  ${isAdv?`<input type="hidden" name="adv" value="1"><label>अग्रिम कोणाकडे दिला<select name="to"><option value="ADMIN">${esc(mname('ADMIN'))}</option>${parts.map(function(m){return `<option value="${esc(m)}">${esc(mname(m))}</option>`;}).join('')}</select></label>`:''}
+  openModal(`<h2>पेमेंट नोंदवा</h2><form class="form" data-form="pay" data-tid="${esc(tid)}">
   ${adm?`<label>सदस्य<select name="mid" required>${parts.map(function(m){return `<option value="${esc(m)}">${esc(mname(m))} (बाकी ${rs(c.res[m].left)})</option>`;}).join('')}</select></label>`:''}
-  <label>रक्कम (₹)<input name="amount" type="number" min="1" step="any" required value="${!isAdv&&left>0?left:''}"></label>
+  <label>रक्कम (₹)<input name="amount" type="number" min="1" step="any" required value="${left>0?left:''}"></label>
   <label>पेमेंट प्रकार<select name="mode"><option value="online">💳 ऑनलाईन (स्क्रीनशॉट आवश्यक)</option><option value="cash">💵 रोख (मंजुरी लागेल)</option></select></label>
   <label>तारीख<input type="date" name="date" max="${today()}" value="${today()}" required></label>
   <label>पेमेंट स्क्रीनशॉट<input id="pay-in" type="file" accept="image/*" required></label><div class="tprev" id="payprev"></div>
@@ -1565,7 +1561,6 @@ document.addEventListener('click',function(e){
       if(!(adm||(me&&b.add===me))){toast('हा खर्च तुम्ही हटवू शकत नाही',true);break;}
       confirmModal('खर्च "'+esc(b.title)+'" ('+rs(b.amount)+') हटवायचा?',function(){var tt=tour(b.tid);if(tt&&isClosed(tt)){closeModal();return;}colDel('bills',id);closeModal();route();toast('खर्च हटवला');});break;
     case'pay-add':payForm(id);break;
-      case'pay-adv':payForm(id,true);break;
     case'pay-ok':approvePay(id);break;
     case'pay-rej':
       if(!adm)break;var pr=COL.pays.find(function(x){return x.id===id;});if(!pr)break;
@@ -1629,7 +1624,6 @@ document.addEventListener('submit',function(e){
     if(!(pa>0)){toast('रक्कम नीट भरा',true);return;}
     if(mode==='online'&&!tmpPay){toast('ऑनलाईन पेमेंटसाठी स्क्रीनशॉट आवश्यक आहे',true);return;}
     var p={id:'PY'+Date.now(),tid:t.id,mid:mid,amount:Math.round(pa*100)/100,mode:mode,date:g('date')||today(),note:g('note'),photo:mode==='online'?tmpPay:'',status:'pending',appr:[],by:session.u,created:nowIso(),fb:parseInt(g('fb'),10)||0,sg:(g('sg')||'').trim()};
-      if(g('adv')){p.adv=true;p.to=g('to')||'ADMIN';}
     if(mode==='online'){p.status='ok';p.appr=[{id:'AUTO',name:'स्क्रीनशॉट पुरावा',t:nowIso()}];}
     else if(adm){p.status='ok';p.appr=[{id:'ADMIN',name:'Admin ('+session.u+')',t:nowIso()}];}
     colPut('pays',p);tmpPay='';closeModal();route();
@@ -2482,7 +2476,7 @@ route();
 <!-- Firebase SDK (compat) : एक CDN बंद/ब्लॉक असेल तर आपोआप पुढचा CDN वापरतो -->
 <script>
 const firebaseConfig = {
-  apiKey: "AIzaSyCLgoETYNoNiyskXOzDsOOvr54XIoUVuFA",
+  apiKey: "__FIREBASE_API_KEY__",
   authDomain: "mohim-ff0b5.firebaseapp.com",
   projectId: "mohim-ff0b5",
   storageBucket: "mohim-ff0b5.firebasestorage.app",
