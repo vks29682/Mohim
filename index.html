@@ -571,7 +571,7 @@ function sample(){
     visits[m.id]={};
     order.forEach(function(o){visits[m.id][o.f.code]=new Date(now-Math.floor(rnd()*120)*864e5-Math.floor(rnd()*864e5)).toISOString();});
   });
-  return{fortsV:2,forts:forts,members:members,visits:visits,users:[]};
+  return{fortsV:2,forts:forts,members:members,visits:visits,users:[{u:'admin',p:'admin123',role:'admin'},{u:'user',p:'user123',role:'user'}]};
 }
 /* जुनी किल्ले यादी -> नवी यादी: भेटी/पोल जुन्या कोडवरून नव्या कोडवर हलवतो (एकदाच) */
 function migS(o){
@@ -588,7 +588,7 @@ function migS(o){
   o.fortsV=2;o.fortMig={at:Date.now(),map:mp};
   return true;
 }
-function load(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&d.forts&&d.members&&d.visits&&d.users){migS(d);return d;}}}catch(e){}var d0=sample();d0.members=[];d0.visits={};return d0;}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&d.forts&&d.members&&d.visits&&d.users){migS(d);return d;}}}catch(e){}return sample();}
 var S=load();S.polls=S.polls||[];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(!MEMREADY)S.members.forEach(function(m){if(!MEMD[m.id])PEND[m.id]=1;});pushState();pushMembers();}
 
@@ -826,7 +826,20 @@ function readPhoto(file){
 
 /* ---------- NEW USER ADD ---------- */
 function nextMemId(){var n=0;S.members.forEach(function(x){var mm=/^M(\d+)$/.exec(x.id);if(mm)n=Math.max(n,+mm[1]);});return'M'+('00'+(n+1)).slice(-3);}
-function newUserModal(){openModal('<h2>नवीन नोंदणी</h2><form class="form" data-form="signup"><label>पूर्ण नाव<input name="nm" required maxlength="60"></label><label>मोबाइल<input name="ph" inputmode="tel" required pattern="[0-9]{10}"></label><label>Email<input name="u" type="email" required></label><label>Password (किमान 8)<input name="p" type="password" required minlength="8" autocomplete="new-password"></label><button class="btn primary" type="submit">नोंदणी करा</button></form>');}
+function newUserModal(){
+  var today=new Date().toISOString().slice(0,10);
+  openModal('<h2>नवीन सदस्य नोंदणी</h2>'+
+  '<form class="form" data-form="newuser">'+
+  '<label>पूर्ण नाव<input name="fname" required autocomplete="off" placeholder="उदा. अजय पाटील"></label>'+
+  '<label>मोबाइल नंबर (हाच तुमचा User ID असेल)<input name="phone" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10 अंकी" required></label>'+
+  '<label>ईमेल (Mail ID)<input name="email" type="email" required></label>'+
+  '<label>मोबाइल/ईमेल कोणाला दिसावा<select name="vis">'+['private','members','public'].map(function(k){return'<option value="'+k+'"'+(visOf({})===k?' selected':'')+'>'+VISL[k]+'</option>';}).join('')+'</select></label>'+
+  '<label>जन्मतारीख (जन्म वर्ष हाच Password असेल)<input name="dob" type="date" min="1900-01-01" max="'+today+'" required></label>'+
+  '<p class="note">उदा. नाव: अजय पाटील, मोबाइल: 9876543210, जन्मतारीख: 15-08-1995 → User ID: 9876543210, Password: 1995</p>'+
+  '<div class="row"><button class="btn primary" type="submit">नोंदणी करा</button><button class="btn" type="button" data-act="close">रद्द</button></div></form>');
+}
+
+/* ---------- NEXT TRIP POLL ---------- */
 function P(){return S.polls=S.polls||[];}
 /* ट्रिप पूर्ण झाली की त्या Poll सूचना दिसत नाहीत */
 function pollDone(p){return COL.tours.some(function(t){return t.pollId===p.id&&t.status>=LASTS;});}
@@ -951,39 +964,11 @@ function pageAdmin(){
   '<div class="field"><label for="imf">.xlsx / .xls / .csv फाइल</label><input id="imf" type="file" accept=".xlsx,.xls,.csv"></div><div class="field"><label for="imp">किंवा CSV मजकूर Paste करा</label><textarea id="imp" placeholder="Fort Code,Fort Name,District&#10;F060,नवीन गड,पुणे"></textarea></div>'+
   '<div class="row"><button class="btn primary" data-act="import">Import करा</button><button class="btn" data-act="tpl">Template दाखवा</button></div><div id="imres" class="note" hidden></div></div></div>'+
   '<div class="panel"><h3>Excel / CSV Export</h3><p class="muted small" style="margin-bottom:10px">मजकूर कॉपी करून Excel मध्ये Paste करा.</p><div class="row"><button class="btn" data-act="export" data-k="forts">Forts</button><button class="btn" data-act="export" data-k="members">Members</button><button class="btn" data-act="export" data-k="matrix">Visit Matrix</button></div><div id="exbox"></div></div></div>'+
-  '<div class="grid g2"><div class="panel"><h3>मंजुरी बाकी सदस्य</h3><div id="reqs">लोड होत आहे…</div></div>'+
-   '<div class="panel"><h3>Reset Data</h3><div class="stack" style="gap:10px"><div><button class="btn" data-act="reset" data-k="visits">सर्व भेटी पुसा</button><p class="muted small">किल्ले व सदस्य तसेच राहतात.</p></div><div><button class="btn" data-act="recover">हरवलेल्या भेटी परत आणा</button><p class="muted small">भेट/फोटो नोंदींवरून. पुसलेल्या (Reset) भेटीही परत येऊ शकतात.</p></div><div><button class="btn danger" data-act="reset" data-k="all">सर्व डेटा रिकामा करा</button><p class="muted small">किल्ले, सदस्य, भेटी सर्व पुसले जातील. Users राहतात.</p></div></div></div></div></div>';
-  drawReqs();
-}
-var SIGNUP=null,REQ={};
-function drawReqs(){
-  if(!DB||!isAdmin())return;
-  DB.collection('requests').get().then(function(q){
-    var el=$('#reqs');if(!el)return;REQ={};
-    el.innerHTML=q.docs.map(function(d){var r=d.data();REQ[d.id]=r;return '<div style="margin-bottom:10px"><b>'+esc(r.name)+'</b> <span class="muted small">'+esc(r.phone)+' · '+esc(r.email)+'</span><br><select id="rq-'+d.id+'"><option value="">+ नवीन सदस्य</option>'+S.members.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>';}).join('')+'</select> <button class="btn sm primary" data-act="approve" data-id="'+d.id+'">मंजूर</button></div>';}).join('')||'<p class="muted">काही नाही</p>';
-  });
-}
-function approveUser(uid){
-  var r=REQ[uid];if(!r||!isAdmin())return;
-  var mid=$('#rq-'+uid).value;
-  if(!mid){mid=nextMemId();S.members.push({id:mid,name:String(r.name),phone:String(r.phone),email:String(r.email),vis:'private',showContact:false,photo:''});S.visits[mid]={};save();}
-  DB.doc('roles/'+uid).set({role:'member',mid:mid}).then(function(){return DB.doc('requests/'+uid).delete();}).then(function(){toast('मंजूर झाले');drawReqs();}).catch(function(){toast('मंजुरी जमली नाही',true);});
-}
-function startAuth(db){
-  var first=true;
-  firebase.auth().onAuthStateChanged(function(u){
-    if(!u){if(first){first=false;FBDECIDED=true;localViews();setSync(' · 🔒 डेटा पाहण्यासाठी Login करा');}return;}
-    db.doc('roles/'+u.uid).get().then(function(d){
-      if(!d.exists){
-        var q=SIGNUP||{name:u.email,phone:'',email:u.email},ref=db.doc('requests/'+u.uid);
-        ref.get().then(function(x){if(!x.exists)return ref.set(q);}).catch(function(){});
-        toast('Admin च्या मंजुरीनंतर refresh करा');return;
-      }
-      var r=d.data();session={u:u.email,role:r.role==='admin'?'admin':'user',mid:r.mid||null};
-      if(r.mid)vs.m=r.mid;
-      initSync(db);route();
-    }).catch(function(e){toast('Login तपासता आले नाही: '+e.code,true);});
-  });
+  '<div class="grid g2"><div class="panel"><h3>User Management</h3><div class="tw" style="margin-bottom:12px"><table><thead><tr><th>Username</th><th>Role</th><th></th></tr></thead><tbody>'+
+  S.users.map(function(u){return'<tr><td>'+esc(u.u)+'</td><td><span class="pill'+(u.role==='admin'?' admin':'')+'">'+u.role+'</span></td><td class="r"><button class="btn sm danger" data-act="user-del" data-id="'+esc(u.u)+'">Delete</button></td></tr>';}).join('')+'</tbody></table></div>'+
+  '<form class="form" data-form="user"><div class="filters" style="margin:0"><div class="field"><label for="nu">Username</label><input id="nu" name="u" required></div><div class="field"><label for="np">Password</label><input id="np" name="p" required></div><div class="field"><label for="nr">Role</label><select id="nr" name="role"><option value="user">User</option><option value="admin">Admin</option></select></div></div><div><button class="btn primary" type="submit">User जोडा</button></div></form>'+
+  '<p class="note" style="margin-top:12px">हे लॉगिन फक्त डेमोसाठी आहे आणि याच ब्राउझरमध्ये साठवले जाते. खऱ्या वापरासाठी PHP / ASP.NET Core + MySQL बॅकएंड लागेल.</p></div>'+
+  '<div class="panel"><h3>Reset Data</h3><div class="stack" style="gap:10px"><div><button class="btn" data-act="reset" data-k="visits">सर्व भेटी पुसा</button><p class="muted small">किल्ले व सदस्य तसेच राहतात.</p></div><div><button class="btn" data-act="reset" data-k="sample">नमुना डेटा पुन्हा भरा</button><p class="muted small">सर्व बदल जातील.</p></div><div><button class="btn danger" data-act="reset" data-k="all">सर्व डेटा रिकामा करा</button><p class="muted small">किल्ले, सदस्य, भेटी सर्व पुसले जातील. Users राहतात.</p></div></div></div></div></div>';
 }
 function csvParse(t){
   var rows=[],r=[],c='',q=false;t=t.replace(/^﻿/,'');
@@ -1040,8 +1025,13 @@ function userCands(id){
     if(!p||!x.mid)return false;var m=gm(x.mid);return !!m&&phone10(m.phone)===p;
   });
 }
-function loginModal(){openModal('<h2>Login</h2><form class="form" data-form="login"><label>Email<input name="u" type="email" required autocomplete="username"></label><label>Password<input name="p" type="password" required minlength="8" autocomplete="current-password"></label><button class="btn primary" type="submit">Login</button></form><div class="row" style="margin-top:10px"><button class="btn sm" data-act="newuser">नवीन नोंदणी</button><button class="btn sm" data-act="forgot">Password विसरलात?</button></div>');}
-function resetModal(){openModal('<h2>Password बदला</h2><form class="form" data-form="reset"><label>Email<input name="u" type="email" required></label><button class="btn primary" type="submit">Reset लिंक पाठवा</button></form>');}
+function loginModal(){openModal('<h2>Login</h2><form class="form" data-form="login"><label>User ID (मोबाइल नंबर)<input name="u" type="text" inputmode="tel" autocomplete="username" required></label><label>Password<input name="p" type="password" autocomplete="current-password" required></label><p class="note">सदस्य: User ID = तुमचा 10 अंकी मोबाइल नंबर, Password = जन्म वर्ष.<br>सह्याद्रीची साद, गड-किल्ल्यांचा ध्यास... चला करूया नव्या मोहिमेचा प्रवास!</p><div class="row"><button class="btn primary" type="submit">Login</button><button class="btn" type="button" data-act="forgot">Password विसरलात?</button><button class="btn" type="button" data-act="close">रद्द</button></div></form>');}
+function resetModal(){openModal('<h2>Password बदला</h2><form class="form" data-form="reset"><label>User ID (मोबाइल नंबर)<input name="u" inputmode="tel" required autocomplete="username"></label>'+
+  '<label>ओळख कशी पटवायची?<select name="how"><option value="email">नोंदणीकृत ईमेल (Mail ID)</option></select></label>'+
+  '<label>ईमेल<input name="proof" required autocomplete="off"></label>'+
+  '<label>नवीन Password<input name="p1" type="password" minlength="4" required autocomplete="new-password"></label>'+
+  '<label>नवीन Password पुन्हा<input name="p2" type="password" minlength="4" required autocomplete="new-password"></label>'+
+  '<div class="row"><button class="btn primary" type="submit">Password बदला</button><button class="btn" type="button" data-act="login">मागे</button></div></form>');}
 document.addEventListener('keydown',function(e){var d=e.target;if((e.key==='Enter'||e.key===' ')&&d.matches&&d.matches('.tmap [data-act]')){e.preventDefault();d.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#modal').hidden)closeModal();});
 $('#modal').addEventListener('mousedown',function(e){if(e.target.id==='modal')closeModal();});
@@ -1062,8 +1052,7 @@ document.addEventListener('click',function(e){
     case'photo-del':confirmModal('हा फोटो हटवायचा? (भेट तशीच राहील)',function(){clearPhoto(id);closeModal();});break;
     case'login':loginModal();break;
     case'forgot':resetModal();break;
-    case'logout':goOffline();firebase.auth().signOut().then(function(){[KEY,BKEY,TRK,'gadkille-tours-v1','gadkille-bills-v1','gadkille-pays-v1','gk-ca'].forEach(function(k){localStorage.removeItem(k);});location.reload();});break;
-    case'approve':approveUser(id);break;
+    case'logout':goOffline();ppSig='';closePendPop();session={u:'पाहुणा',role:'user',mid:null};if(currentPage()==='admin')location.hash='#home';route();toast('Logout झाले');break;
     case'newuser':newUserModal();break;
     case'poll':pollModal();break;
     case'poll-vote':if(!session.mid){toast('मत देण्यासाठी Login करा',true);break;}var prevP=[];P().forEach(function(p){if(p.votes.indexOf(session.mid)>=0)prevP.push(p.id);p.votes=p.votes.filter(function(v){return v!==session.mid;});if(p.id===id)p.votes.push(session.mid);});save();var joined=syncVoteToTours(session.mid,prevP,id);pollModal();drawPollCard();if(joined)toast('मत नोंदवले · तुम्ही ट्रिपचे सहभागी म्हणून जोडले गेलात');break;
@@ -1093,9 +1082,9 @@ document.addEventListener('click',function(e){
       var k=a.dataset.k;
       confirmModal(k==='visits'?'सर्व भेटी पुसल्या जातील.':k==='sample'?'सर्व डेटा नमुना डेटाने बदलला जाईल.':'सर्व किल्ले, सदस्य व भेटी पुसल्या जातील.',function(){
         if(k==='visits'){S.members.forEach(function(m){S.visits[m.id]={};});}
+        else if(k==='sample'){var users=S.users.filter(function(u){return!u.mid;});S=sample();S.users=users;}
         else{S.forts=[];S.members=[];S.visits={};S.users=S.users.filter(function(u){return!u.mid;});}
         save();closeModal();route();toast('Reset झाले');});break;
-    case'recover':if(isAdmin())recoverVisits();break;
     case'yes':var fn=pending;pending=null;if(fn)fn();break;
   }
 });
@@ -1118,13 +1107,14 @@ document.addEventListener('submit',function(e){
     var pr=Promise.all((tmpVisit.length?[tmpVisit[0]]:['']).map(function(p,i){return addPhoto({id:tid+'_'+i,tid:tid,mid:mid,fort:code,date:dt,note:nt,photo:p,by:session.u});}));
     var iso=new Date(dt+'T12:00:00').toISOString(),v=S.visits[mid]=S.visits[mid]||{};if(!v[code]||new Date(v[code])<new Date(iso))v[code]=iso;
     save();pr.then(function(){closeModal();route();toast('भेट व फोटो जतन झाले');});return;}
-  if(f==='login'||f==='reset'||f==='signup'){
-    if(!window.firebase||!firebase.auth){toast('इंटरनेट/Firebase तपासा',true);return;}
-    var au=firebase.auth(),em=g('u'),fail=function(x){toast('जमले नाही: '+(x.code||x.message),true);};
-    if(f==='login')au.signInWithEmailAndPassword(em,g('p')).then(closeModal).catch(fail);
-    else if(f==='reset')au.sendPasswordResetEmail(em).then(function(){closeModal();toast('Email तपासा');}).catch(fail);
-    else{SIGNUP={name:g('nm'),phone:g('ph'),email:em};au.createUserWithEmailAndPassword(em,g('p')).then(closeModal).catch(fail);}
-    return;
+  if(f==='login'){var u=userCands(g('u')).find(function(x){return String(x.p)===g('p');});if(!u){toast('User ID किंवा Password चुकीचा',true);return;}session={u:u.u,role:u.role,mid:u.mid||null};if(u.mid)vs.m=u.mid;closeModal();ppSig='';closePendPop();route();maybePendPop();toast('Login झाले');return;}
+  if(f==='reset'){
+    var ru=userCands(g('u'))[0],rm=ru&&ru.mid&&gm(ru.mid),ok=false;
+    if(rm){if(g('how')==='phone'){var pa=g('proof').replace(/\D/g,'').slice(-10),pb=String(rm.phone||'').replace(/\D/g,'').slice(-10);ok=pa.length===10&&pa===pb;}
+      else ok=g('proof').toLowerCase()===String(rm.email||'').trim().toLowerCase();}
+    if(!ok){toast('User ID आणि मोबाइल/ईमेल जुळत नाही',true);return;}
+    if(g('p1').length<4||g('p1')!==g('p2')){toast('Password जुळत नाहीत (किमान 4 अक्षरे)',true);return;}
+    ru.p=g('p1');save();loginModal();toast('Password बदलला, आता नवीन Password ने Login करा');return;
   }
   if(f==='fort'){
     var orig=e.target.dataset.orig,code=g('code').toUpperCase();
@@ -1216,66 +1206,7 @@ function listen(ref,onOk,onErr){
   UNSUBS.push(u);return u;
 }
 function stopListeners(){UNSUBS.splice(0).forEach(function(u){try{u();}catch(e){}});}
-/* ===== SYNC: 3-way merge (base, local, server) ===== */
-var BKEY='gadkille-base-v1',BASE=null,PUSHING=false,AGAIN=false,RETRY=null;
-try{BASE=JSON.parse(localStorage.getItem(BKEY)||'null');}catch(e){}
-if(!BASE)BASE=JSON.parse(JSON.stringify(S)); /* जुनी local copy server वर लादली जाणार नाही */
-function same(a,b){return a===b||(a!==undefined&&b!==undefined&&sj(a)===sj(b));}
-function keyOf(x){return x&&typeof x==='object'?String(x.id||x.code||x.u):String(x);}
-function merge3(b,l,r){
-  if(same(l,b))return r;
-  if(same(r,b)||same(l,r))return l;
-  if(Array.isArray(l)&&Array.isArray(r)){
-    var idx=function(a){var m={};(Array.isArray(a)?a:[]).forEach(function(x){m[keyOf(x)]=x;});return m;};
-    var o=merge3(idx(b),idx(l),idx(r));return Object.keys(o).map(function(k){return o[k];});
-  }
-  if(fsIsObj(l)&&fsIsObj(r)){
-    var out={},B=fsIsObj(b)?b:{};
-    Object.keys(Object.assign({},r,l)).forEach(function(k){var v=merge3(B[k],l[k],r[k]);if(v!==undefined)out[k]=v;});
-    return out;
-  }
-  return l===undefined?r:l;
-}
-function keepSynced(server){
-  BASE=fsClone(server);
-  try{localStorage.setItem(BKEY,JSON.stringify(BASE));localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
-}
-function pushState(){
-  if(!DB||!STATEREADY)return;              /* server डेटा येण्याआधी कधीही लिहू नका */
-  if(PUSHING){AGAIN=true;return;}
-  if(same(S,BASE))return;
-  PUSHING=true;clearTimeout(RETRY);
-  var ref=DB.doc('state/main'),sent=fsClone(S),base=fsClone(BASE),merged;
-  DB.runTransaction(function(tx){
-    return tx.get(ref).then(function(sn){
-      if(!sn.exists&&!isAdmin())throw new Error('state/main missing');
-      var remote=sn.exists?JSON.parse(sn.data().json):null;
-      if(remote)migS(remote);
-      merged=remote?merge3(base,sent,remote):sent;merged.users=[];
-      tx.set(ref,{json:JSON.stringify(merged)},{merge:true});
-    });
-  }).then(function(){
-    S=merge3(sent,S,merged);keepSynced(merged);PUSHING=false;
-    rerenderMaybe(['home','members','visits','map','reports']);
-    if(AGAIN){AGAIN=false;pushState();}
-  }).catch(function(e){
-    PUSHING=false;AGAIN=false;console.warn('state/main save failed:',e&&e.code,e&&e.message);
-    toast('अजून server वर सेव्ह झाले नाही. पुन्हा प्रयत्न होईल.',true);
-    RETRY=setTimeout(pushState,8000);
-  });
-}
-window.addEventListener('online',function(){pushState();});
-/* भेट-फोटो नोंदींवरून (trips) हरवलेल्या भेटी परत आणणे */
-function recoverVisits(){
-  if(!DB||!STATEREADY){toast('Firebase जोडणी झालेली नाही',true);return;}
-  var fm=fortMap(),n=0;
-  VR.forEach(function(r){
-    if(!r.date||!fm[r.fort]||!gm(r.mid))return;
-    var v=S.visits[r.mid]=S.visits[r.mid]||{};
-    if(!v[r.fort]){v[r.fort]=new Date(r.date+'T12:00:00').toISOString();n++;}
-  });
-  if(n)save();route();toast(n+' भेटी परत आणल्या');
-}
+function pushState(){if(!DB)return;var j=JSON.stringify(S);lastJ=j;fsSave(DB.doc('state/main'),{json:j}).catch(function(e){try{console.warn('state/main save failed:',e&&e.code,e&&e.message);}catch(x){}});}
 function compress(file,cb){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var m=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext('2d').drawImage(im,0,0,c.width,c.height);var q=.65,u=c.toDataURL('image/jpeg',q);while(u.length>180000&&q>.3){q-=.1;u=c.toDataURL('image/jpeg',q);}cb(u);};im.onerror=function(){cb('');};im.src=fr.result;};fr.readAsDataURL(file);}
 function readVisitPhoto(files){tmpVisit=[];$('#vprev').innerHTML='';Array.prototype.slice.call(files,0,1).forEach(function(f){compress(f,function(u){if(!u)return;tmpVisit.push(u);$('#vprev').insertAdjacentHTML('beforeend','<img src="'+u+'" alt="">');});});}
 function visitForm(code){
@@ -1714,29 +1645,31 @@ function refreshMemSelects(){['vm','mm','rm','gm'].forEach(function(id){var el=d
 /* ---------- MEMBERS ON FIREBASE (प्रत्येक सदस्य = collection 'members' मधील स्वतंत्र document) ---------- */
 var MEMD={},MEMJ={},PEND={},MEMREADY=false,MEMSNAP=false,STATEREADY=false;
 function sj(o){return JSON.stringify(o,function(k,v){if(v&&typeof v==='object'&&!Array.isArray(v)){var r={};Object.keys(v).sort().forEach(function(x){r[x]=v[x];});return r;}return v;});}
-function memPack(m){return JSON.parse(JSON.stringify({id:m.id,m:m,u:null}));}
+function memPack(m){var u=S.users.find(function(x){return x.mid===m.id;});return JSON.parse(JSON.stringify({id:m.id,m:m,u:u||null}));}
 function pushMembers(){
   if(!DB||!MEMREADY)return;
   var ids={};
-  S.members.forEach(function(m){ids[m.id]=1;if(!isAdmin()&&m.id!==session.mid)return;var p=memPack(m),j=sj(p);if(MEMJ[m.id]===j)return;MEMJ[m.id]=j;MEMD[m.id]=p;
+  S.members.forEach(function(m){ids[m.id]=1;var p=memPack(m),j=sj(p);if(MEMJ[m.id]===j)return;MEMJ[m.id]=j;MEMD[m.id]=p;
     fsSave(DB.collection('members').doc(m.id),p).catch(function(){delete MEMJ[m.id];toast('सदस्य Firebase मध्ये सेव्ह झाला नाही',true);});});
-  Object.keys(MEMJ).forEach(function(id){if(!ids[id]&&isAdmin()){delete MEMJ[id];delete MEMD[id];DB.collection('members').doc(id).delete().catch(function(){});}});
+  Object.keys(MEMJ).forEach(function(id){if(!ids[id]){delete MEMJ[id];delete MEMD[id];DB.collection('members').doc(id).delete().catch(function(){});}});
   PEND={};
 }
 function mergeMembers(){
   Object.keys(MEMD).forEach(function(id){var d=MEMD[id];if(!d||!d.m)return;
     var i=S.members.findIndex(function(x){return x.id===id;});if(i<0)S.members.push(d.m);else S.members[i]=d.m;
     if(!S.visits[id])S.visits[id]={};
-    S.users=S.users.filter(function(x){return x.mid!==id;});
+    S.users=S.users.filter(function(x){return x.mid!==id;});if(d.u)S.users.push(d.u);
   });
 }
 function adoptRemote(n){
   var ch=migS(n);
-  S=merge3(BASE,S,n);S.polls=S.polls||[];
-  keepSynced(n);
-  if(isAdmin()&&n.users.length)S.users=[];
+  var pm=S.members.filter(function(m){return PEND[m.id];}),pu=S.users.filter(function(u){return u.mid&&PEND[u.mid];}),pv={};
+  pm.forEach(function(m){pv[m.id]=S.visits[m.id];});
+  S=n;S.polls=S.polls||[];
+  pm.forEach(function(m){if(!S.members.some(function(x){return x.id===m.id;})){S.members.push(m);S.visits[m.id]=pv[m.id]||{};}});
+  pu.forEach(function(u){if(!S.users.some(function(x){return x.mid===u.mid;}))S.users.push(u);});
   mergeMembers();
-  if(ch||!same(S,n))setTimeout(pushState,0);
+  if(ch){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(x){}pushState();}
   fixAll();
 }
 function tryMemInit(){
@@ -2511,26 +2444,28 @@ var SYNCSTARTED=false;
 function initSync(db){
   if(SYNCSTARTED)return;SYNCSTARTED=true;
   DB=db;FBDECIDED=true;initViews(db);initMembers(db);initExtra(db);
-  UNSUBS.push(db.doc('state/main').onSnapshot({includeMetadataChanges:true},function(sn){
-    if(sn.metadata.fromCache||sn.metadata.hasPendingWrites)return; /* फक्त server ची खात्रीची copy */
+  listen(db.doc('state/main'),function(sn){
     setSync(' · ☁️ Firebase लाईव्ह');
-    if(sn.exists){
-      try{var n=JSON.parse(sn.data().json);
-        if(n&&n.forts&&n.members&&n.visits&&n.users)adoptRemote(n);else return;
-      }catch(x){console.warn(x);return;}
-    }
-    STATEREADY=true;try{mergeMembers();}catch(e){}rerenderMaybe(['home','forts','members','visits','map','reports','trips','gallery']);tryMemInit();maybePendPop();pushState();
-  },function(err){setSync(' · ⚠️ Firebase त्रुटी: '+((err&&(err.code||err.message))||'')+' (Firestore Rules तपासा)');}));
+    if(sn.exists){fsSeen(sn.ref,sn.data());
+      var j=(sn.data()||{}).json;
+      if(j&&j!==lastJ){
+        try{var n=JSON.parse(j);
+          if(n&&n.forts&&n.members&&n.visits&&n.users){lastJ=j;adoptRemote(n);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(x){}rerenderMaybe(['home','forts','members','visits','map','reports','trips','gallery']);}
+        }catch(x){}
+      }
+    }else pushState();
+    STATEREADY=true;try{mergeMembers();}catch(e){}rerenderMaybe(['home','members','visits','map','reports','trips','gallery']);tryMemInit();maybePendPop();
+  },function(err){setSync(' · ⚠️ Firebase त्रुटी: '+((err&&(err.code||err.message))||'')+' (Firestore Rules तपासा)');});
   listen(db.collection('presence'),function(q){PRES={};q.docs.forEach(function(d){fsSeen(d.ref,d.data());PRES[d.id]=(d.data()||{}).t||0;});rerenderMaybe(['members']);});
   listen(db.collection('trips'),function(q){q.docs.forEach(function(d){fsSeen(d.ref,d.data());});VR=q.docs.map(function(d){return d.data();});fixAll();rerenderMaybe(['gallery','visits']);});
   ['tours','bills','pays'].forEach(function(k){
     listen(db.collection(k),function(q){q.docs.forEach(function(d){fsSeen(d.ref,d.data());});COL[k]=q.docs.map(function(d){return d.data();});if(k==='tours'){COL.tours.forEach(normTour);fixAll();}COLRDY[k]=true;rerenderMaybe(['trips','home']);maybePendPop();},function(){COLRDY[k]=true;maybePendPop();});
   });
 }
-if(window.GK_DB)startAuth(window.GK_DB);
+if(window.GK_DB)initSync(window.GK_DB);
 else{
-  window.addEventListener('gk-db',function(){startAuth(window.GK_DB);});
-  window.addEventListener('gk-db-fail',function(){FBDECIDED=true;localViews();setSync(' · ⚠️ Firebase लोड झाले नाही');});
+  window.addEventListener('gk-db',function(){initSync(window.GK_DB);});
+  window.addEventListener('gk-db-fail',function(){FBDECIDED=true;localViews();maybePendPop();setSync(' · ⚠️ Firebase लोड झाले नाही (ऑफलाईन/फक्त या ब्राउझरमध्ये साठवले)');});
 }
 
 fixAll();
@@ -2541,7 +2476,7 @@ route();
 <!-- Firebase SDK (compat) : एक CDN बंद/ब्लॉक असेल तर आपोआप पुढचा CDN वापरतो -->
 <script>
 const firebaseConfig = {
-  apiKey: "AIzaSyAsElT4ARlE5EyT6qE4_CGfoxS4AuTnfQM",
+  apiKey: "__FIREBASE_API_KEY__",
   authDomain: "mohim-ff0b5.firebaseapp.com",
   projectId: "mohim-ff0b5",
   storageBucket: "mohim-ff0b5.firebasestorage.app",
@@ -2570,8 +2505,6 @@ if(String(firebaseConfig.apiKey).indexOf('__FIREBASE')===0)console.error('Fireba
   try{
     if(!(await loadLib('app',hasApp)))throw new Error('Firebase app SDK लोड झाले नाही (इंटरनेट/ब्लॉक)');
     if(!(await loadLib('firestore',hasFs)))throw new Error('Firestore SDK लोड झाले नाही (इंटरनेट/ब्लॉक)');
-    if(!(await loadLib('auth',function(){return !!firebase.auth;})))throw new Error('Auth SDK');
-    var APPCHECK_KEY=''; /* Firebase Console मधील reCAPTCHA v3 site key */
     /* 1) कोणतीही operation करण्यापूर्वी terminate() */
     firebase.initializeApp(firebaseConfig);
     var tmp=firebase.firestore();
@@ -2583,7 +2516,6 @@ if(String(firebaseConfig.apiKey).indexOf('__FIREBASE')===0)console.error('Fireba
     /* terminate झालेली instance पुन्हा वापरता येत नाही, म्हणून app नव्याने तयार करतो */
     await firebase.app().delete();
     firebase.initializeApp(firebaseConfig);
-    if(APPCHECK_KEY&&await loadLib('app-check',function(){return !!firebase.appCheck;}))firebase.appCheck().activate(APPCHECK_KEY,true);
     var gdb=firebase.firestore();
     /* काही नेटवर्कवर (ISP/firewall) WebChannel ब्लॉक असतो; तेव्हा आपोआप long-polling वापरतो */
     try{gdb.settings({experimentalAutoDetectLongPolling:true,merge:true});}catch(e){console.warn('settings:',e&&e.message);}
