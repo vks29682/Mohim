@@ -588,6 +588,15 @@ function migS(o){
   o.fortsV=2;o.fortMig={at:Date.now(),map:mp};
   return true;
 }
+function restoreForts(){
+  var n=0;
+  FORTS.forEach(function(f){
+    if(S.forts.some(function(x){return x.code===f[0]||x.name===f[1];}))return;
+    S.forts.push({code:f[0],name:f[1],en:f[2],district:f[3],type:f[4],height:f[5],diff:f[6]});n++;
+  });
+  if(n){save();route();}
+  toast(n?n+' किल्ले परत आणले':'परत आणण्यासारखा किल्ला नाही');
+}
 function load(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&d.forts&&d.members&&d.visits&&d.users){migS(d);return d;}}}catch(e){}var d0=sample();d0.members=[];d0.visits={};return d0;}
 var S=load();S.polls=S.polls||[];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(!MEMREADY)S.members.forEach(function(m){if(!MEMD[m.id])PEND[m.id]=1;});pushState();pushMembers();}
@@ -968,7 +977,7 @@ function pageAdmin(){
   S.users.map(function(u){return'<tr><td>'+esc(u.u)+'</td><td><span class="pill'+(u.role==='admin'?' admin':'')+'">'+u.role+'</span></td><td class="r"><button class="btn sm danger" data-act="user-del" data-id="'+esc(u.u)+'">Delete</button></td></tr>';}).join('')+'</tbody></table></div>'+
   '<form class="form" data-form="user"><div class="filters" style="margin:0"><div class="field"><label for="nu">Username</label><input id="nu" name="u" required></div><div class="field"><label for="np">Password</label><input id="np" name="p" required></div><div class="field"><label for="nr">Role</label><select id="nr" name="role"><option value="user">User</option><option value="admin">Admin</option></select></div></div><div><button class="btn primary" type="submit">User जोडा</button></div></form>'+
   '<p class="note" style="margin-top:12px">हे लॉगिन फक्त डेमोसाठी आहे आणि याच ब्राउझरमध्ये साठवले जाते. खऱ्या वापरासाठी PHP / ASP.NET Core + MySQL बॅकएंड लागेल.</p></div>'+
-  '<div class="panel"><h3>Reset Data</h3><div class="stack" style="gap:10px"><div><button class="btn" data-act="reset" data-k="visits">सर्व भेटी पुसा</button><p class="muted small">किल्ले व सदस्य तसेच राहतात.</p></div><div><button class="btn" data-act="recover">हरवलेल्या भेटी परत आणा</button><p class="muted small">भेट/फोटो नोंदींवरून. पुसलेल्या (Reset) भेटीही परत येऊ शकतात.</p></div><div><button class="btn danger" data-act="reset" data-k="all">सर्व डेटा रिकामा करा</button><p class="muted small">किल्ले, सदस्य, भेटी सर्व पुसले जातील. Users राहतात.</p></div></div></div></div></div>';
+  '<div class="panel"><h3>Reset Data</h3><div class="stack" style="gap:10px"><div><button class="btn" data-act="reset" data-k="visits">सर्व भेटी पुसा</button><p class="muted small">किल्ले व सदस्य तसेच राहतात.</p></div><div><button class="btn primary" data-act="fort-restore">हटवलेले किल्ले परत आणा</button><p class="muted small">मूळ यादीतील जे किल्ले नाहीत तेच परत येतील. सध्याचे किल्ले बदलत नाहीत.</p></div><div><button class="btn" data-act="recover">हरवलेल्या भेटी परत आणा</button><p class="muted small">भेट/फोटो नोंदींवरून. पुसलेल्या (Reset) भेटीही परत येऊ शकतात.</p></div><div><button class="btn danger" data-act="reset" data-k="all">सर्व डेटा रिकामा करा</button><p class="muted small">किल्ले, सदस्य, भेटी सर्व पुसले जातील. Users राहतात.</p></div></div></div></div></div>';
 }
 function csvParse(t){
   var rows=[],r=[],c='',q=false;t=t.replace(/^﻿/,'');
@@ -1085,6 +1094,7 @@ document.addEventListener('click',function(e){
         else{S.forts=[];S.members=[];S.visits={};S.users=S.users.filter(function(u){return!u.mid;});}
         save();closeModal();route();toast('Reset झाले');});break;
     case'recover':if(isAdmin())recoverVisits();break;
+    case'fort-restore':if(isAdmin())restoreForts();break;
     case'yes':var fn=pending;pending=null;if(fn)fn();break;
   }
 });
